@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Sakira Supply - Surat Jalan &amp; PO</title>
+  <meta name="description" content="Aplikasi PWA Database Surat Jalan &amp; Purchase Order - CV. Sakira Supply Solution" />
+  <meta name="theme-color" content="#C1232B" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Sakira Supply" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #F9F9FA;
+    }
+    input, select, textarea { box-sizing: border-box; max-width: 100%; }
+    .safe-bottom { padding-bottom: max(0.25rem, env(safe-area-inset-bottom)); }
+    .date-click-picker { position: relative; cursor: pointer; }
+    .date-click-picker::-webkit-calendar-picker-indicator {
+      position: absolute;
+      inset: 0;
+      width: auto;
+      height: auto;
+      margin: 0;
+      color: transparent;
+      cursor: pointer;
+      background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2352525b' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'/%3E%3C/svg%3E") no-repeat right 0.65rem center / 1rem 1rem;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-fast { animation: spin 0.8s linear infinite; }
+    @media print {
+      @page { size: A5 landscape; margin: 6mm; }
+      header, nav, #filter-bar, #summary-strip, #sj-controls, #add-btn, #sync-banner, .no-print { display: none !important; }
+      body { background-color: #FFFFFF !important; padding: 0 !important; }
+      #sj-paper { border: 2px solid #000 !important; box-shadow: none !important; margin: 0 !important; padding: 6mm !important; max-width: 100% !important; }
+    }
+  </style>
+</head>
+<body class="text-zinc-900 min-h-screen pb-24 sm:pb-16">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-zinc-200 px-3 sm:px-4 py-2.5 sm:py-3">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img src="./icons/icon-192.png" alt="Logo Sakira Supply" class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-zinc-200 bg-white object-contain p-0.5 shrink-0" />
+        <div class="min-w-0">
+          <p class="text-[9px] sm:text-[10px] font-mono uppercase tracking-widest text-zinc-500 truncate">CV. Sakira Supply Solution</p>
+          <h1 class="text-sm sm:text-xl font-bold text-zinc-900 leading-tight truncate">
+            Database <span class="text-[#C1232B]">Surat Jalan</span> &amp; PO
+          </h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Install PWA Button (muncul otomatis saat browser mendukung install) -->
+        <button id="pwa-install-btn" type="button" onclick="promptInstallPwa()" title="Install Aplikasi"
+          class="hidden no-print inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-[#27727B] text-white hover:opacity-95 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+          </svg>
+          <span class="hidden md:inline">Install App</span>
+        </button>
+
+        <!-- Tombol Refresh / Sinkronisasi -->
+        <button id="refresh-btn" type="button" onclick="loadData(true)" title="Sinkronkan Data Google Sheets"
+          class="no-print inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl border border-zinc-200 bg-white text-[11px] font-semibold text-zinc-700 hover:bg-zinc-50 transition">
+          <svg id="refresh-icon" class="w-3.5 h-3.5 text-zinc-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span id="sync-status-label" class="hidden sm:inline">Sync</span>
+        </button>
+
+        <!-- Desktop Tabs -->
+        <div class="hidden sm:inline-flex p-1 rounded-xl bg-zinc-100">
+          <button id="tab-shipments" onclick="switchTab('shipments')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#C1232B] text-white transition whitespace-nowrap">
+            Daftar PO
+          </button>
+          <button id="tab-suratjalan" onclick="switchTab('suratjalan')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-600 transition whitespace-nowrap">
+            Surat Jalan
+          </button>
+          <button id="tab-customers" onclick="switchTab('customers')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-600 transition whitespace-nowrap">
+            Pelanggan
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-3 sm:pt-4 space-y-3 sm:space-y-4">
+    <!-- Offline / Sync Notice Banner -->
+    <div id="sync-banner" class="hidden no-print items-center justify-between gap-2 px-3 py-2 rounded-xl border text-[11px] sm:text-xs font-medium">
+      <span id="sync-banner-text"></span>
+      <button type="button" onclick="loadData(true)" class="shrink-0 px-2.5 py-1 rounded-lg bg-white/80 border border-current/20 font-bold hover:bg-white transition">
+        Muat Ulang
+      </button>
+    </div>
+
+    <!-- Filter & Search -->
+    <div id="filter-bar" class="flex flex-col sm:flex-row gap-2">
+      <input id="search-input" type="text" oninput="render()" placeholder="Cari PO, Surat Jalan, Pelanggan, Item..."
+        class="flex-1 px-3 py-2 sm:px-3.5 sm:py-2.5 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#C1232B]/30" />
+      <div class="grid grid-cols-2 sm:flex gap-2">
+        <select id="status-filter" onchange="render()"
+          class="px-2.5 py-2 sm:px-3 sm:py-2.5 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white font-medium">
+          <option value="ALL">Semua Status</option>
+          <option value="On Proses">On Proses</option>
+          <option value="Terkirim">Terkirim</option>
+        </select>
+        <select id="customer-filter" onchange="render()"
+          class="px-2.5 py-2 sm:px-3 sm:py-2.5 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white font-medium">
+          <option value="ALL">Semua Pelanggan</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Summary Strip -->
+    <div id="summary-strip" class="flex items-center justify-between bg-white border border-zinc-200 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 text-[11px] sm:text-xs">
+      <span class="text-zinc-500">Total Data: <strong id="total-count" class="text-zinc-900">0</strong></span>
+      <span class="text-zinc-500">Total Qty: <strong id="total-qty" class="text-[#27727B]">0 Pcs</strong></span>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="loading" class="text-center py-10 text-xs sm:text-sm text-zinc-500 space-y-2">
+      <div id="loading-text">Memuat data dari Google Sheets...</div>
+      <button id="loading-retry-btn" type="button" onclick="loadData(true)"
+        class="hidden px-4 py-2 rounded-xl bg-[#C1232B] text-white text-xs font-bold hover:bg-[#a61d24] transition">
+        Coba Lagi
+      </button>
+    </div>
+
+    <!-- List Container (Daftar PO & Pelanggan) -->
+    <div id="list-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3 hidden"></div>
+
+    <!-- Surat Jalan View -->
+    <div id="suratjalan-container" class="hidden space-y-3 sm:space-y-4">
+      <!-- Kontrol Pilih No PO, Tanggal Pengiriman, Packing, Export PDF & Cetak -->
+      <div id="sj-controls" class="bg-white border border-zinc-200 rounded-2xl p-3 sm:p-4 shadow-xs space-y-2.5 sm:space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+          <div class="min-w-0">
+            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Tanggal Pengiriman</label>
+            <input id="sj-ship-date" type="date" onclick="openDatePicker(this)" onchange="renderSuratJalanFromPo()" oninput="renderSuratJalanFromPo()"
+              class="date-click-picker w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 pr-8 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white font-medium" />
+          </div>
+          <div class="min-w-0">
+            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Pilih No PO (Database)</label>
+            <select id="sj-select" onchange="onSuratJalanPoChange()" class="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white font-medium"></select>
+          </div>
+          <div class="min-w-0">
+            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Pilih No Surat Jalan</label>
+            <select id="sj-no-select" onchange="onSuratJalanNoChange()" class="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white font-medium"></select>
+          </div>
+        </div>
+
+        <div id="sj-quick-pills" class="hidden flex-wrap items-center gap-1.5 pt-0.5"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+          <div class="min-w-0">
+            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Courier Type</label>
+            <input id="sj-courier" type="text" oninput="renderSuratJalanFromPo()" class="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200" />
+          </div>
+          <div class="min-w-0">
+            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Licence No</label>
+            <input id="sj-licence" type="text" oninput="renderSuratJalanFromPo()" placeholder="No. Polisi" class="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200" />
+          </div>
+        </div>
+
+        <!-- Input & Dropdown Pilihan Packing (Auto-Save ke Database) + Tombol Aksi -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3 items-end pt-1">
+          <div class="min-w-0 sm:col-span-3">
+            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Packing Baris 1 (G19)</label>
+            <input id="sj-packing1" list="packing-presets" type="text" oninput="onPackingInput()" placeholder="Contoh: 8 Bal @ 1200 Pcs"
+              class="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white" />
+          </div>
+          <div class="min-w-0 sm:col-span-3">
+            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Packing Baris 2 / Sisa (G20)</label>
+            <input id="sj-packing2" list="packing-presets" type="text" oninput="onPackingInput()" placeholder="Contoh: 1 Bal 408 Pcs"
+              class="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white" />
+          </div>
+          <div class="sm:col-span-6 grid grid-cols-3 gap-1.5 sm:gap-2">
+            <button id="sj-apply-btn" type="button" onclick="applySuratJalanChanges()" class="px-2.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-[#27727B] text-white hover:opacity-95 transition">
+              Simpan ke Sheet
+            </button>
+            <button id="sj-export-pdf-btn" type="button" onclick="exportSuratJalanPdfA5()" class="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-[#C1232B] text-white hover:bg-[#a61d24] transition">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span>Export PDF</span>
+            </button>
+            <button type="button" onclick="window.print()" class="px-2.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-zinc-900 text-white hover:bg-zinc-800 transition">
+              Cetak
+            </button>
+          </div>
+        </div>
+
+        <div id="packing-save-status" class="text-[10px] sm:text-[11px] text-zinc-500 min-h-[14px]"></div>
+
+        <datalist id="packing-presets">
+          <option value="8 Bal @ 1200 Pcs"></option>
+          <option value="1 Bal 408 Pcs"></option>
+          <option value="5 Bal @ 1000 Pcs"></option>
+          <option value="10 Bal @ 1000 Pcs"></option>
+          <option value="10 Dus @ 500 Pcs"></option>
+          <option value="1 Box"></option>
+        </datalist>
+      </div>
+
+      <!-- Kertas Surat Jalan -->
+      <div id="sj-paper" class="bg-white border-2 border-zinc-900 p-4 sm:p-6 shadow-sm text-[10px] sm:text-xs text-zinc-900 overflow-x-auto">
+        <!-- Kop Surat -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b-2 border-zinc-900 pb-2.5 mb-2 gap-3 sm:gap-4">
+          <div class="flex items-center">
+            <img id="sj-logo-img" alt="SAKIRA PACKAGING" class="h-14 sm:h-[74px] w-auto object-contain shrink-0 hidden" />
+            <div id="sj-logo-fallback" class="font-extrabold text-base sm:text-lg tracking-wider text-[#C1232B]">SAKIRA PACKAGING</div>
+          </div>
+          <div class="sm:text-right leading-snug shrink-0">
+            <div id="sj-comp-name" class="font-bold text-sm sm:text-base tracking-wide">CV. SAKIRA SUPPLY SOLUTION</div>
+            <div id="sj-comp-addr1"></div>
+            <div id="sj-comp-addr2"></div>
+            <div id="sj-comp-addr3"></div>
+            <div id="sj-comp-phone" class="mt-1"></div>
+            <div class="font-bold text-sm sm:text-base tracking-wide mt-1.5" id="sj-title">DELIVERY NOTE</div>
+          </div>
+        </div>
+
+        <!-- Info Pengiriman & Tujuan -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 border border-zinc-900 mb-1.5">
+          <div class="sm:col-span-7 sm:border-r border-b sm:border-b-0 border-zinc-900 divide-y divide-zinc-900">
+            <div class="flex px-2 py-1"><span class="w-24 sm:w-28">No PO</span><span>: <strong id="sj-no-posj"></strong></span></div>
+            <div class="flex px-2 py-1"><span class="w-24 sm:w-28">No SJ</span><span>: <span id="sj-no-sj"></span></span></div>
+            <div class="flex px-2 py-1"><span class="w-24 sm:w-28">Date</span><span>: <span id="sj-date"></span></span></div>
+            <div class="flex px-2 py-1"><span class="w-24 sm:w-28">Courier Type</span><span>: <span id="sj-courier-val"></span></span></div>
+            <div class="flex px-2 py-1"><span class="w-24 sm:w-28">Licence No</span><span>: <span id="sj-licence-val"></span></span></div>
+          </div>
+          <div class="sm:col-span-5 flex flex-col justify-between divide-y divide-zinc-900">
+            <div class="p-2 flex-1 space-y-1">
+              <div>Deliver To :</div>
+              <div id="sj-deliver-name" class="font-bold"></div>
+              <div id="sj-deliver-addr" class="leading-relaxed"></div>
+            </div>
+            <div class="px-2 py-1">Telp : <span id="sj-deliver-telp"></span></div>
+          </div>
+        </div>
+
+        <!-- Tabel Item -->
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse border border-zinc-900 text-[10px] sm:text-xs">
+            <thead>
+              <tr class="text-center font-bold">
+                <th class="border border-zinc-900 px-1.5 py-1 sm:px-2 sm:py-1.5 w-8 sm:w-10">NO.</th>
+                <th class="border border-zinc-900 px-1.5 py-1 sm:px-2 sm:py-1.5">PART NAME / CODE</th>
+                <th class="border border-zinc-900 px-1.5 py-1 sm:px-2 sm:py-1.5 w-24 sm:w-32">PACKING</th>
+                <th class="border border-zinc-900 px-1.5 py-1 sm:px-2 sm:py-1.5 w-20 sm:w-24">QUANTITY</th>
+                <th class="border border-zinc-900 px-1.5 py-1 sm:px-2 sm:py-1.5 w-24 sm:w-32">REMARKS</th>
+              </tr>
+            </thead>
+            <tbody id="sj-items-body"></tbody>
+          </table>
+        </div>
+
+        <!-- Footer Shipment Mark -->
+        <div id="sj-footer-mark" class="border-x border-b border-zinc-900 text-center py-2 px-3 font-medium mb-2.5 sm:mb-3 min-h-[38px] leading-snug break-words"></div>
+
+        <!-- Kolom Tanda Tangan -->
+        <div class="grid grid-cols-2 sm:grid-cols-12 items-stretch">
+          <div class="sm:col-span-8 grid grid-cols-2 sm:grid-cols-4 border border-zinc-900 text-center">
+            <div class="p-1.5 sm:p-2 border-b sm:border-b-0 border-r border-zinc-900 h-16 sm:h-20 flex flex-col justify-between">
+              <span id="sig-dibuat">DIBUAT</span>
+            </div>
+            <div class="p-1.5 sm:p-2 border-b sm:border-b-0 sm:border-r border-zinc-900 h-16 sm:h-20 flex flex-col justify-between">
+              <span id="sig-diketahui">DIKETAHUI</span>
+            </div>
+            <div class="p-1.5 sm:p-2 border-r border-zinc-900 h-16 sm:h-20 flex flex-col justify-between">
+              <span id="sig-security">SECURITY</span>
+            </div>
+            <div class="p-1.5 sm:p-2 h-16 sm:h-20 flex flex-col justify-between">
+              <span id="sig-driver">DRIVER</span>
+            </div>
+          </div>
+          <div class="col-span-2 sm:col-span-4 p-1.5 sm:p-2 h-16 sm:h-20 flex flex-col justify-between text-center">
+            <span id="sig-diterima">Diterima Oleh :</span>
+            <span class="tracking-widest">...................</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Tombol Mengambang (Floating Action Button) di Kanan Bawah -->
+  <button id="add-btn" onclick="openModal()" aria-label="Tambah Transaksi"
+    class="fixed bottom-16 right-3.5 sm:bottom-6 sm:right-6 z-40 inline-flex items-center gap-1.5 px-4 py-3 rounded-full bg-[#C1232B] text-white text-xs sm:text-sm font-bold shadow-lg shadow-red-900/25 hover:bg-[#a61d24] active:scale-95 transition print:hidden">
+    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+    </svg>
+    <span id="add-btn-text">Tambah PO</span>
+  </button>
+
+  <!-- Bottom Tab Navigation khusus Mobile View -->
+  <nav class="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-zinc-200 px-2 pt-1 safe-bottom shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
+    <div class="grid grid-cols-3 gap-1">
+      <button id="mob-tab-shipments" onclick="switchTab('shipments')" class="flex flex-col items-center justify-center py-1 rounded-xl text-[#C1232B] bg-red-50/70 transition">
+        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />
+        </svg>
+        <span class="text-[10px] font-bold">Daftar PO</span>
+      </button>
+      <button id="mob-tab-suratjalan" onclick="switchTab('suratjalan')" class="flex flex-col items-center justify-center py-1 rounded-xl text-zinc-500 transition">
+        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <span class="text-[10px] font-semibold">Surat Jalan</span>
+      </button>
+      <button id="mob-tab-customers" onclick="switchTab('customers')" class="flex flex-col items-center justify-center py-1 rounded-xl text-zinc-500 transition">
+        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span class="text-[10px] font-semibold">Pelanggan</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal Konfirmasi Ubah Status PO -->
+  <div id="status-confirm-modal" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4" onclick="closeStatusConfirm()">
+    <div class="w-full max-w-sm bg-white rounded-2xl p-4 sm:p-5 shadow-xl space-y-3 sm:space-y-4" onclick="event.stopPropagation()">
+      <div class="space-y-1">
+        <h3 class="text-sm sm:text-base font-bold text-zinc-900">Konfirmasi Ubah Status PO</h3>
+        <p id="status-confirm-msg" class="text-[11px] sm:text-xs text-zinc-600 leading-relaxed"></p>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-zinc-100">
+        <button type="button" onclick="closeStatusConfirm()" class="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold border border-zinc-200 text-zinc-600">
+          Batal
+        </button>
+        <button id="status-confirm-yes" type="button" onclick="confirmStatusChange()" class="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold text-white bg-[#C1232B]">
+          Ya, Ubah Status
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal / Bottom Sheet Form Tambah & Edit -->
+  <div id="modal-backdrop" class="fixed inset-0 z-50 bg-black/40 hidden items-end sm:items-center justify-center sm:p-4" onclick="closeModal()">
+    <div class="w-full sm:max-w-lg bg-white rounded-t-2xl sm:rounded-2xl p-4 sm:p-5 max-h-[90vh] overflow-y-auto shadow-xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between pb-2.5 sm:pb-3 mb-3 sm:mb-4 border-b border-zinc-100">
+        <h2 id="modal-title" class="text-sm sm:text-base font-bold">Tambah Data</h2>
+        <button onclick="closeModal()" class="text-zinc-400 hover:text-zinc-700 text-lg font-bold px-2">&times;</button>
+      </div>
+
+      <form id="data-form" onsubmit="handleSubmit(event)" class="space-y-2.5 sm:space-y-3">
+        <!-- Form Daftar PO -->
+        <div id="shipment-fields" class="space-y-2.5 sm:space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="min-w-0">
+              <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Tanggal</label>
+              <input id="f-date" type="date" onclick="openDatePicker(this)" class="date-click-picker w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 pr-8 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Expected Ship Date</label>
+              <input id="f-expected-ship-date" type="date" onclick="openDatePicker(this)" class="date-click-picker w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 pr-8 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 sm:gap-2.5">
+            <div class="min-w-0">
+              <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Qty (Pcs)</label>
+              <input id="f-qty" type="number" class="w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Unit Price</label>
+              <input id="f-unit-price" type="number" step="any" min="0" placeholder="Contoh: 1500" class="w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 sm:gap-2.5">
+            <div class="min-w-0">
+              <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">PO Number</label>
+              <input id="f-po" type="text" oninput="onPoNumberInput()" class="w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">No Surat Jalan</label>
+              <input id="f-sj" type="text" class="w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 sm:gap-2.5">
+            <div class="min-w-0">
+              <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Pelanggan</label>
+              <select id="f-customer" onchange="onFormCustomerChange()" class="w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white"></select>
+            </div>
+            <div class="min-w-0">
+              <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Type Customer</label>
+              <select id="f-customer-type" class="w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white"></select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Suplyer</label>
+            <select id="f-supplier" class="w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white"></select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="min-w-0">
+              <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Item / Produk</label>
+              <select id="f-item" class="w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white"></select>
+            </div>
+            <div class="min-w-0">
+              <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Status PO</label>
+              <select id="f-status" class="w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white">
+                <option value="On Proses">On Proses</option>
+                <option value="Terkirim">Terkirim</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 sm:gap-2.5">
+            <div class="min-w-0">
+              <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Shipment Mark</label>
+              <input id="f-smark" type="text" class="w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">End Mark</label>
+              <input id="f-emark" type="text" class="w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Catatan (Remaks)</label>
+            <input id="f-remaks" type="text" oninput="onRemaksManualInput()" placeholder="Otomatis mengikuti Nomor PO" class="w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200" />
+          </div>
+        </div>
+
+        <!-- Form Pelanggan -->
+        <div id="customer-fields" class="space-y-2.5 sm:space-y-3 hidden">
+          <div>
+            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Nama Pelanggan</label>
+            <input id="c-name" type="text" class="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200" />
+          </div>
+          <div>
+            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Type Customer</label>
+            <input id="c-type" type="text" placeholder="Contoh: Local Customer" class="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200" />
+          </div>
+          <div>
+            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Suplyer</label>
+            <input id="c-supplier" type="text" placeholder="Contoh: PT. Elsa Jaya Spunbond" class="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200" />
+          </div>
+          <div>
+            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Item / Produk</label>
+            <input id="c-item" type="text" class="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200" />
+          </div>
+          <div>
+            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Alamat</label>
+            <textarea id="c-address" rows="3" class="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200"></textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Kontak (CP)</label>
+            <input id="c-cp" type="text" class="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2.5 sm:pt-3 border-t border-zinc-100">
+          <button type="button" onclick="closeModal()" class="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold border border-zinc-200 text-zinc-600">Batal</button>
+          <button id="save-btn" type="submit" class="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#C1232B] text-white">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Konfigurasi endpoint Google Apps Script Web App
+    var GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwyz_JLhd2w1d_7HcAPZgPIyy1Dlq9-SB2J3lMVn_aZg5ZBoOPZ2T2VKD1ffs045Kqj/exec';
+    var CACHE_KEY = 'sakira_supply_pwa_data_v1';
+    var CACHE_TS_KEY = 'sakira_supply_pwa_ts_v1';
+
+    var appData = { shipments: [], customers: [], suppliers: [], customerTypes: [], items: [], suratJalan: null, logoDataUri: '' };
+    var activeTab = 'shipments';
+    var editingRowIndex = null;
+    var pendingStatusChange = null;
+    var sjInitialized = false;
+    var packingTimer = null;
+    var remaksManuallyEdited = false;
+    var currentSjGroups = [];
+    var deferredInstallPrompt = null;
+    var hasLoadedAnyData = false;
+
+    var MONTHS_SHORT_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var MONTHS_LONG_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+    // ===================== PWA & API LAYER =====================
+    function callGasApi(action, args, method) {
+      args = Array.isArray(args) ? args : [];
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        return new Promise(function(resolve, reject) {
+          google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(reject)[action].apply(null, args);
+        });
+      }
+
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        return Promise.reject(new Error('Perangkat sedang offline. Sambungkan internet untuk mengakses Google Sheets.'));
+      }
+
+      var useGet = method === 'GET' && args.length === 0;
+      var reqUrl = useGet ? (GAS_API_URL + '?action=' + encodeURIComponent(action)) : GAS_API_URL;
+      var fetchOpts = useGet
+        ? { method: 'GET', redirect: 'follow', cache: 'no-store' }
+        : {
+            method: 'POST',
+            redirect: 'follow',
+            cache: 'no-store',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: action, args: args })
+          };
+
+      return fetch(reqUrl, fetchOpts).then(function(response) {
+        if (!response.ok) {
+          throw new Error('HTTP ' + response.status + ' dari server Google Apps Script.');
+        }
+        return response.text();
+      }).then(function(text) {
+        var parsed;
+        try {
+          parsed = JSON.parse(text);
+        } catch (err) {
+          if (text && (text.indexOf('accounts.google.com') !== -1 || text.indexOf('<!DOCTYPE html') !== -1 || text.indexOf('<html') !== -1)) {
+            throw new Error('Server GAS mengembalikan HTML. Pastikan deployment Web App disetel ke "Who has access: Anyone".');
+          }
+          throw new Error('Respon server GAS tidak valid.');
+        }
+        if (!parsed || parsed.ok !== true) {
+          throw new Error((parsed && parsed.error) ? parsed.error : 'Terjadi kesalahan pada server GAS.');
+        }
+        return parsed.data;
+      });
+    }
+
+    function saveCachedAppData(data) {
+      if (!data) return;
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+        localStorage.setItem(CACHE_TS_KEY, new Date().toISOString());
+      } catch (e) {
+        // Abaikan jika kuota localStorage penuh
+      }
+    }
+
+    function loadCachedAppData() {
+      try {
+        var raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getCacheTimeText() {
+      try {
+        var iso = localStorage.getItem(CACHE_TS_KEY);
+        if (!iso) return '';
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function setSyncState(state, message) {
+      var icon = document.getElementById('refresh-icon');
+      var label = document.getElementById('sync-status-label');
+      var banner = document.getElementById('sync-banner');
+      var bannerText = document.getElementById('sync-banner-text');
+
+      if (icon) {
+        icon.classList.toggle('animate-spin-fast', state === 'syncing');
+      }
+
+      if (state === 'syncing') {
+        if (label) label.innerText = 'Sync...';
+      } else if (state === 'ok') {
+        var ts = getCacheTimeText();
+        if (label) label.innerText = ts ? ('Sync ' + ts) : 'Sync';
+        if (banner) {
+          banner.classList.add('hidden');
+          banner.classList.remove('flex');
+        }
+      } else if (state === 'offline' || state === 'warn') {
+        if (label) label.innerText = state === 'offline' ? 'Offline' : 'Cache';
+        if (banner && bannerText && message) {
+          bannerText.innerText = message;
+          banner.className = 'no-print flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-[11px] sm:text-xs font-medium ' +
+            (state === 'offline'
+              ? 'bg-amber-50 border-amber-200 text-amber-800'
+              : 'bg-red-50 border-red-200 text-red-700');
+        }
+      }
+    }
+
+    function downloadBase64Pdf(base64, fileName) {
+      try {
+        var binaryStr = atob(base64);
+        var len = binaryStr.length;
+        var bytes = new Uint8Array(len);
+        for (var i = 0; i < len; i++) {
+          bytes[i] = binaryStr.charCodeAt(i);
+        }
+        var blob = new Blob([bytes], { type: 'application/pdf' });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+        link.href = url;
+        link.download = fileName || 'dokumen.pdf';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function() { URL.revokeObjectURL(url); }, 10000);
+      } catch (e) {
+        var fallback = document.createElement('a');
+        fallback.href = 'data:application/pdf;base64,' + base64;
+        fallback.download = fileName || 'dokumen.pdf';
+        document.body.appendChild(fallback);
+        fallback.click();
+        document.body.removeChild(fallback);
+      }
+    }
+
+    function setupPwaInstall() {
+      var installBtn = document.getElementById('pwa-install-btn');
+      var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+
+      window.addEventListener('beforeinstallprompt', function(e) {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (installBtn && !isStandalone) {
+          installBtn.classList.remove('hidden');
+        }
+      });
+
+      window.addEventListener('appinstalled', function() {
+        deferredInstallPrompt = null;
+        if (installBtn) installBtn.classList.add('hidden');
+      });
+
+      window.addEventListener('online', function() {
+        loadData(true);
+      });
+
+      window.addEventListener('offline', function() {
+        setSyncState('offline', 'Mode offline aktif. Menampilkan data terakhir yang tersimpan di perangkat.');
+      });
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('./sw.js').catch(function() {
+            // Abaikan error registrasi SW pada origin non-HTTPS tertentu
+          });
+        });
+      }
+    }
+
+    function promptInstallPwa() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.then(function() {
+        deferredInstallPrompt = null;
+        var installBtn = document.getElementById('pwa-install-btn');
+        if (installBtn) installBtn.classList.add('hidden');
+      });
+    }
+
+    // ===================== HELPERS & UI LOGIC =====================
+    function escapeHtml(str) {
+      var s = String(str === null || str === undefined ? '' : str);
+      return s
+        .split('&').join('&amp;')
+        .split('<').join('&lt;')
+        .split('>').join('&gt;')
+        .split('"').join('&quot;');
+    }
+
+    function applyLogoFromAppData() {
+      var img = document.getElementById('sj-logo-img');
+      var fb = document.getElementById('sj-logo-fallback');
+      if (img && appData && appData.logoDataUri) {
+        img.src = appData.logoDataUri;
+        img.classList.remove('hidden');
+        if (fb) fb.classList.add('hidden');
+      }
+    }
+
+    function formatSjDateDisplay(isoDateStr) {
+      if (!isoDateStr) return '';
+      var parts = String(isoDateStr).split('-');
+      if (parts.length !== 3) return isoDateStr;
+      var year = parts[0];
+      var monthIdx = parseInt(parts[1], 10) - 1;
+      var day = String(parseInt(parts[2], 10)).padStart(2, '0');
+      if (isNaN(monthIdx) || monthIdx < 0 || monthIdx > 11) return isoDateStr;
+      return day + ' ' + MONTHS_SHORT_EN[monthIdx] + ' ' + year;
+    }
+
+    function formatSjDateLong(isoDateStr) {
+      if (!isoDateStr) return '';
+      var parts = String(isoDateStr).split('-');
+      if (parts.length !== 3) return isoDateStr;
+      var year = parts[0];
+      var monthIdx = parseInt(parts[1], 10) - 1;
+      var day = String(parseInt(parts[2], 10)).padStart(2, '0');
+      if (isNaN(monthIdx) || monthIdx < 0 || monthIdx > 11) return isoDateStr;
+      return day + ' ' + MONTHS_LONG_EN[monthIdx] + ' ' + year;
+    }
+
+    function applyLoadedData(res) {
+      appData = res || appData;
+      hasLoadedAnyData = true;
+      applyLogoFromAppData();
+      populateDropdowns();
+      document.getElementById('loading').classList.add('hidden');
+      render();
+    }
+
+    function loadData(isManualRefresh) {
+      var loadingEl = document.getElementById('loading');
+      var loadingText = document.getElementById('loading-text');
+      var retryBtn = document.getElementById('loading-retry-btn');
+
+      if (!hasLoadedAnyData) {
+        var cached = loadCachedAppData();
+        if (cached) {
+          applyLoadedData(cached);
+        } else {
+          if (loadingEl) loadingEl.classList.remove('hidden');
+          if (loadingText) loadingText.innerText = 'Memuat data dari Google Sheets...';
+          if (retryBtn) retryBtn.classList.add('hidden');
+        }
+      }
+
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        if (hasLoadedAnyData) {
+          setSyncState('offline', 'Mode offline aktif. Menampilkan data terakhir yang tersimpan di perangkat.');
+        } else {
+          if (loadingText) loadingText.innerText = 'Perangkat sedang offline dan belum ada data cache tersimpan.';
+          if (retryBtn) retryBtn.classList.remove('hidden');
+        }
+        return;
+      }
+
+      setSyncState('syncing');
+
+      callGasApi('getInitialData', [], 'GET')
+        .then(function(res) {
+          saveCachedAppData(res);
+          applyLoadedData(res);
+          setSyncState('ok');
+        })
+        .catch(function(err) {
+          var errMsg = err && err.message ? err.message : String(err);
+          if (hasLoadedAnyData) {
+            setSyncState('warn', 'Gagal sinkronisasi (' + errMsg + '). Menampilkan data cache terakhir.');
+          } else {
+            setSyncState('warn');
+            if (loadingEl) loadingEl.classList.remove('hidden');
+            if (loadingText) loadingText.innerText = 'Gagal memuat data: ' + errMsg;
+            if (retryBtn) retryBtn.classList.remove('hidden');
+          }
+        });
+    }
+
+    function populateDropdowns() {
+      var filterEl = document.getElementById('customer-filter');
+      var formEl = document.getElementById('f-customer');
+      var sjSelect = document.getElementById('sj-select');
+      var sjNoSelect = document.getElementById('sj-no-select');
+      var currentFilter = filterEl.value;
+      var currentPoSelect = sjSelect.value;
+      var currentSjSelect = sjNoSelect.value;
+
+      var filterOpts = ['<option value="ALL">Semua Pelanggan</option>'];
+      var formOpts = ['<option value="">-- Pilih Pelanggan --</option>'];
+      var uniqueNames = {};
+
+      (appData.customers || []).forEach(function(c) {
+        if (c.name && !uniqueNames[c.name]) {
+          uniqueNames[c.name] = true;
+          var esc = escapeHtml(c.name);
+          filterOpts.push('<option value="' + esc + '">' + esc + '</option>');
+          formOpts.push('<option value="' + esc + '">' + esc + '</option>');
+        }
+      });
+      (appData.shipments || []).forEach(function(s) {
+        if (s.customer && !uniqueNames[s.customer]) {
+          uniqueNames[s.customer] = true;
+          var esc = escapeHtml(s.customer);
+          filterOpts.push('<option value="' + esc + '">' + esc + '</option>');
+          formOpts.push('<option value="' + esc + '">' + esc + '</option>');
+        }
+      });
+
+      filterEl.innerHTML = filterOpts.join('');
+      formEl.innerHTML = formOpts.join('');
+      if (currentFilter) filterEl.value = currentFilter;
+
+      populateCustomerTypeDropdown('');
+      populateItemDropdown('', '');
+      populateSupplierDropdown('');
+      populateSuratJalanPoDropdown(currentPoSelect, currentSjSelect);
+
+      if (!sjInitialized) {
+        loadSuratJalanInputsForSelection(sjSelect.value, sjNoSelect.value, true);
+        sjInitialized = true;
+      }
+    }
+
+    function populateCustomerTypeDropdown(currentVal) {
+      var typeEl = document.getElementById('f-customer-type');
+      var opts = ['<option value="">-- Pilih Type Customer --</option>'];
+      var seen = {};
+      var sourceList = [];
+
+      (appData.customerTypes || []).forEach(function(t) {
+        var val = String(t || '').trim();
+        if (val && !seen[val]) {
+          seen[val] = true;
+          sourceList.push(val);
+        }
+      });
+      (appData.customers || []).forEach(function(c) {
+        var val = String(c.customerType || '').trim();
+        if (val && !seen[val]) {
+          seen[val] = true;
+          sourceList.push(val);
+        }
+      });
+      (appData.shipments || []).forEach(function(s) {
+        var val = String(s.customerType || '').trim();
+        if (val && !seen[val]) {
+          seen[val] = true;
+          sourceList.push(val);
+        }
+      });
+
+      if (sourceList.length === 0) {
+        ['Local Customer', 'Export Customer'].forEach(function(defType) {
+          seen[defType] = true;
+          sourceList.push(defType);
+        });
+      }
+
+      sourceList.forEach(function(tp) {
+        var esc = escapeHtml(tp);
+        opts.push('<option value="' + esc + '">' + esc + '</option>');
+      });
+
+      if (currentVal && !seen[currentVal]) {
+        var escCur = escapeHtml(currentVal);
+        opts.push('<option value="' + escCur + '">' + escCur + '</option>');
+      }
+      typeEl.innerHTML = opts.join('');
+      if (currentVal) {
+        typeEl.value = currentVal;
+      }
+    }
+
+    function populateSupplierDropdown(currentVal) {
+      var supEl = document.getElementById('f-supplier');
+      var opts = ['<option value="">-- Pilih Suplyer --</option>'];
+      var seen = {};
+      var sourceList = [];
+
+      (appData.suppliers || []).forEach(function(name) {
+        var val = String(name || '').trim();
+        if (val && !seen[val]) {
+          seen[val] = true;
+          sourceList.push(val);
+        }
+      });
+      (appData.customers || []).forEach(function(c) {
+        var val = String(c.supplier || '').trim();
+        if (val && !seen[val]) {
+          seen[val] = true;
+          sourceList.push(val);
+        }
+      });
+      (appData.shipments || []).forEach(function(s) {
+        var val = String(s.supplier || '').trim();
+        if (val && !seen[val]) {
+          seen[val] = true;
+          sourceList.push(val);
+        }
+      });
+
+      sourceList.forEach(function(sup) {
+        var esc = escapeHtml(sup);
+        opts.push('<option value="' + esc + '">' + esc + '</option>');
+      });
+
+      if (currentVal && !seen[currentVal]) {
+        var escCur = escapeHtml(currentVal);
+        opts.push('<option value="' + escCur + '">' + escCur + '</option>');
+      }
+      supEl.innerHTML = opts.join('');
+      if (currentVal) {
+        supEl.value = currentVal;
+      }
+    }
+
+    function populateItemDropdown(selectedCustomer, currentVal) {
+      var itemEl = document.getElementById('f-item');
+      var opts = ['<option value="">-- Pilih Item / Produk --</option>'];
+      var custItems = [];
+      var otherItems = [];
+      var seen = {};
+
+      (appData.customers || []).forEach(function(c) {
+        var it = String(c.item || '').trim();
+        if (!it || seen[it]) return;
+        seen[it] = true;
+        if (selectedCustomer && c.name === selectedCustomer) {
+          custItems.push(it);
+        } else {
+          otherItems.push(it);
+        }
+      });
+
+      (appData.items || []).forEach(function(itRaw) {
+        var it = String(itRaw || '').trim();
+        if (!it || seen[it]) return;
+        seen[it] = true;
+        otherItems.push(it);
+      });
+
+      (appData.shipments || []).forEach(function(s) {
+        var it = String(s.item || '').trim();
+        if (!it || seen[it]) return;
+        seen[it] = true;
+        if (selectedCustomer && s.customer === selectedCustomer) {
+          custItems.push(it);
+        } else {
+          otherItems.push(it);
+        }
+      });
+
+      custItems.forEach(function(it) {
+        var esc = escapeHtml(it);
+        opts.push('<option value="' + esc + '">' + esc + '</option>');
+      });
+      otherItems.forEach(function(it) {
+        var esc = escapeHtml(it);
+        opts.push('<option value="' + esc + '">' + esc + '</option>');
+      });
+
+      if (currentVal && !seen[currentVal]) {
+        var escCur = escapeHtml(currentVal);
+        opts.push('<option value="' + escCur + '">' + escCur + '</option>');
+      }
+      itemEl.innerHTML = opts.join('');
+      if (currentVal) {
+        itemEl.value = currentVal;
+      }
+    }
+
+    function onFormCustomerChange() {
+      var selectedName = document.getElementById('f-customer').value;
+      var typeEl = document.getElementById('f-customer-type');
+      var supEl = document.getElementById('f-supplier');
+      var itemEl = document.getElementById('f-item');
+      var currentItem = itemEl.value;
+
+      var custRecords = (appData.customers || []).filter(function(c) { return c.name === selectedName; });
+      var shipRecords = (appData.shipments || []).filter(function(s) { return s.customer === selectedName; });
+
+      var matchType = custRecords.find(function(c) { return c.customerType; }) || shipRecords.find(function(s) { return s.customerType; });
+      if (matchType && matchType.customerType) {
+        populateCustomerTypeDropdown(matchType.customerType);
+        typeEl.value = matchType.customerType;
+      }
+
+      var matchSup = custRecords.find(function(c) { return c.supplier; }) || shipRecords.find(function(s) { return s.supplier; });
+      if (matchSup && matchSup.supplier) {
+        populateSupplierDropdown(matchSup.supplier);
+        supEl.value = matchSup.supplier;
+      }
+
+      var itemSeen = {};
+      var matchedItems = [];
+      custRecords.forEach(function(c) {
+        if (c.item && !itemSeen[c.item]) {
+          itemSeen[c.item] = true;
+          matchedItems.push(c.item);
+        }
+      });
+      shipRecords.forEach(function(s) {
+        if (s.item && !itemSeen[s.item]) {
+          itemSeen[s.item] = true;
+          matchedItems.push(s.item);
+        }
+      });
+
+      var preferredItem = (currentItem && matchedItems.indexOf(currentItem) !== -1)
+        ? currentItem
+        : (matchedItems[0] || currentItem);
+
+      populateItemDropdown(selectedName, preferredItem);
+    }
+
+    function onPoNumberInput() {
+      if (!remaksManuallyEdited) {
+        document.getElementById('f-remaks').value = document.getElementById('f-po').value;
+      }
+    }
+
+    function onRemaksManualInput() {
+      var poVal = document.getElementById('f-po').value;
+      var remaksVal = document.getElementById('f-remaks').value;
+      remaksManuallyEdited = remaksVal !== '' && remaksVal !== poVal;
+    }
+
+    function loadSuratJalanInputsForSelection(selectedPo, selectedSj, allowSheetFallback) {
+      var rows = (appData.shipments || [])
+        .filter(function(s) { return matchesPoAndSj(s, selectedPo, selectedSj); })
+        .sort(function(a, b) { return a.rowIndex - b.rowIndex; });
+
+      var withDate = rows.find(function(s) { return s.date; });
+      document.getElementById('sj-ship-date').value = withDate ? withDate.date : '';
+
+      var withPacking = rows.find(function(s) { return s.packing; });
+      if (withPacking && withPacking.packing) {
+        var lines = String(withPacking.packing).split(String.fromCharCode(10));
+        document.getElementById('sj-packing1').value = lines[0] || '';
+        document.getElementById('sj-packing2').value = lines[1] || '';
+      } else if (allowSheetFallback && appData.suratJalan && appData.suratJalan.items && appData.suratJalan.items[0]) {
+        document.getElementById('sj-packing1').value = appData.suratJalan.items[0].packing1 || '';
+        document.getElementById('sj-packing2').value = appData.suratJalan.items[0].packing2 || '';
+      } else {
+        document.getElementById('sj-packing1').value = '';
+        document.getElementById('sj-packing2').value = '';
+      }
+
+      var withCourier = rows.find(function(s) { return s.courierType; });
+      if (withCourier && withCourier.courierType) {
+        document.getElementById('sj-courier').value = withCourier.courierType;
+      } else if (appData.suratJalan && appData.suratJalan.courierType) {
+        document.getElementById('sj-courier').value = appData.suratJalan.courierType;
+      } else {
+        document.getElementById('sj-courier').value = '';
+      }
+
+      var withLicence = rows.find(function(s) { return s.licenceNo; });
+      if (withLicence && withLicence.licenceNo) {
+        document.getElementById('sj-licence').value = withLicence.licenceNo;
+      } else if (allowSheetFallback && appData.suratJalan && appData.suratJalan.licenceNo) {
+        document.getElementById('sj-licence').value = appData.suratJalan.licenceNo;
+      } else {
+        document.getElementById('sj-licence').value = '';
+      }
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      var activeCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#C1232B] text-white transition whitespace-nowrap';
+      var idleCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-600 transition whitespace-nowrap';
+      document.getElementById('tab-shipments').className = tab === 'shipments' ? activeCls : idleCls;
+      document.getElementById('tab-suratjalan').className = tab === 'suratjalan' ? activeCls : idleCls;
+      document.getElementById('tab-customers').className = tab === 'customers' ? activeCls : idleCls;
+
+      var mobActive = 'flex flex-col items-center justify-center py-1 rounded-xl text-[#C1232B] bg-red-50/70 transition';
+      var mobIdle = 'flex flex-col items-center justify-center py-1 rounded-xl text-zinc-500 transition';
+      document.getElementById('mob-tab-shipments').className = tab === 'shipments' ? mobActive : mobIdle;
+      document.getElementById('mob-tab-suratjalan').className = tab === 'suratjalan' ? mobActive : mobIdle;
+      document.getElementById('mob-tab-customers').className = tab === 'customers' ? mobActive : mobIdle;
+
+      var addBtn = document.getElementById('add-btn');
+      var addBtnText = document.getElementById('add-btn-text');
+      addBtn.classList.toggle('hidden', tab === 'suratjalan');
+      addBtnText.innerText = tab === 'shipments' ? 'Tambah PO' : 'Tambah Pelanggan';
+
+      document.getElementById('filter-bar').classList.toggle('hidden', tab === 'suratjalan');
+      document.getElementById('status-filter').classList.toggle('hidden', tab !== 'shipments');
+      document.getElementById('customer-filter').classList.toggle('hidden', tab !== 'shipments');
+      document.getElementById('summary-strip').classList.toggle('hidden', tab !== 'shipments');
+
+      render();
+    }
+
+    function render() {
+      var listEl = document.getElementById('list-container');
+      var sjEl = document.getElementById('suratjalan-container');
+
+      if (activeTab === 'suratjalan') {
+        listEl.classList.add('hidden');
+        sjEl.classList.remove('hidden');
+        populateSuratJalanPoDropdown(
+          document.getElementById('sj-select').value,
+          document.getElementById('sj-no-select').value
+        );
+        if (!document.getElementById('sj-ship-date').value) {
+          loadSuratJalanInputsForSelection(
+            document.getElementById('sj-select').value,
+            document.getElementById('sj-no-select').value,
+            false
+          );
+        }
+        renderSuratJalanFromPo();
+        return;
+      }
+
+      sjEl.classList.add('hidden');
+      listEl.classList.remove('hidden');
+
+      var q = document.getElementById('search-input').value.toLowerCase().trim();
+      var custFilter = document.getElementById('customer-filter').value;
+      var statusFilter = document.getElementById('status-filter').value;
+      var cards = [];
+
+      if (activeTab === 'shipments') {
+        var filtered = (appData.shipments || []).filter(function(s) {
+          if (custFilter !== 'ALL' && s.customer !== custFilter) return false;
+          if (statusFilter !== 'ALL' && s.status !== statusFilter) return false;
+          if (!q) return true;
+          return (
+            String(s.po || '').toLowerCase().indexOf(q) !== -1 ||
+            String(s.sj || '').toLowerCase().indexOf(q) !== -1 ||
+            String(s.customer || '').toLowerCase().indexOf(q) !== -1 ||
+            String(s.item || '').toLowerCase().indexOf(q) !== -1 ||
+            String(s.supplier || '').toLowerCase().indexOf(q) !== -1
+          );
+        });
+
+        var totalQty = 0;
+        filtered.forEach(function(s) {
+          if (typeof s.qty === 'number' && !isNaN(s.qty)) totalQty += s.qty;
+          var isTerkirim = s.status === 'Terkirim';
+          var badgeCls = isTerkirim ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800';
+          var priceText = formatUnitPrice(s);
+          var packingInline = s.packing ? String(s.packing).split(String.fromCharCode(10)).join(' / ') : '';
+
+          var metaParts = [];
+          if (s.supplier) metaParts.push('<span>Suplyer: <strong class="text-zinc-800">' + escapeHtml(s.supplier) + '</strong></span>');
+          if (s.expectedShipDateDisplay) metaParts.push('<span>Exp. Ship: <strong class="text-zinc-800">' + escapeHtml(s.expectedShipDateDisplay) + '</strong></span>');
+          if (priceText) metaParts.push('<span>Unit Price: <strong class="text-zinc-800">' + escapeHtml(priceText) + '</strong></span>');
+
+          var metaHtml = metaParts.length > 0
+            ? '<div class="flex flex-wrap gap-x-3 gap-y-0.5 mt-1 text-[10px] sm:text-[11px] text-zinc-600">' + metaParts.join('') + '</div>'
+            : '';
+
+          var packingHtml = packingInline
+            ? '<p class="text-[10px] sm:text-[11px] text-[#27727B] font-medium mt-1">Packing: ' + escapeHtml(packingInline) + '</p>'
+            : '';
+
+          var btnProsesCls = !isTerkirim ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-zinc-600 border-zinc-200';
+          var btnTerkirimCls = isTerkirim ? 'bg-green-600 text-white border-green-600' : 'bg-white text-zinc-600 border-zinc-200';
+
+          cards.push(
+            '<div class="bg-white border border-zinc-200 rounded-2xl p-3 sm:p-4 shadow-xs flex flex-col justify-between gap-2">' +
+              '<div>' +
+                '<div class="flex items-center justify-between gap-1.5 mb-1.5 sm:mb-2">' +
+                  '<div class="flex flex-wrap gap-1 sm:gap-1.5">' +
+                    '<span class="px-2 py-0.5 rounded-lg text-[10px] sm:text-xs font-bold bg-red-100 text-[#C1232B]">' + escapeHtml(s.sj || 'Tanpa SJ') + '</span>' +
+                    '<span class="px-2 py-0.5 rounded-lg text-[10px] sm:text-xs font-medium bg-zinc-100 text-zinc-600">' + escapeHtml(s.dateDisplay || '-') + '</span>' +
+                  '</div>' +
+                  '<span class="px-2 py-0.5 rounded-lg text-[10px] sm:text-[11px] font-bold ' + badgeCls + '">' + escapeHtml(s.status) + '</span>' +
+                '</div>' +
+                '<h3 class="text-xs sm:text-sm font-bold text-zinc-900 leading-snug">' + escapeHtml(s.customer || 'Pelanggan Kosong') + '</h3>' +
+                '<p class="text-[11px] sm:text-xs text-zinc-500 mt-0.5 sm:mt-1 leading-snug">' + escapeHtml(s.item || '-') + '</p>' +
+                metaHtml +
+                packingHtml +
+              '</div>' +
+              '<div class="pt-2 border-t border-zinc-100 space-y-1.5 sm:space-y-2">' +
+                '<div class="flex items-center justify-between text-[11px] sm:text-xs">' +
+                  '<span class="text-zinc-500">PO: <strong class="text-zinc-800">' + escapeHtml(s.po || '-') + '</strong></span>' +
+                  '<span class="px-2 py-0.5 rounded-md font-bold bg-teal-50 text-[#27727B]">' + escapeHtml(s.qtyDisplay) + '</span>' +
+                '</div>' +
+                '<div class="flex items-center justify-between gap-1 pt-0.5 sm:pt-1">' +
+                  '<div class="flex items-center gap-1">' +
+                    '<button onclick="requestStatusChange(' + s.rowIndex + ', \'On Proses\')" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold border transition ' + btnProsesCls + '">On Proses</button>' +
+                    '<button onclick="requestStatusChange(' + s.rowIndex + ', \'Terkirim\')" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold border transition ' + btnTerkirimCls + '">Terkirim</button>' +
+                  '</div>' +
+                  '<div class="flex items-center gap-1 flex-wrap justify-end">' +
+                    '<button id="po-pdf-btn-' + s.rowIndex + '" onclick="exportPurchaseOrderPdf(' + s.rowIndex + ')" class="text-[10px] sm:text-[11px] px-2 py-0.5 sm:py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200/70 font-semibold hover:bg-amber-100 transition">PDF</button>' +
+                    '<button onclick="openSuratJalanForRow(' + s.rowIndex + ')" class="text-[10px] sm:text-[11px] px-2 py-0.5 sm:py-1 rounded-lg bg-teal-50 text-[#27727B] font-semibold">SJ</button>' +
+                    '<button onclick="editShipment(' + s.rowIndex + ')" class="text-[10px] sm:text-[11px] px-2 py-0.5 sm:py-1 rounded-lg bg-zinc-100 text-zinc-700 font-medium">Edit</button>' +
+                    '<button onclick="removeItem(' + s.rowIndex + ')" class="text-[10px] sm:text-[11px] px-2 py-0.5 sm:py-1 rounded-lg bg-red-50 text-red-700 font-medium">Hapus</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        });
+
+        listEl.innerHTML = cards.length > 0
+          ? cards.join('')
+          : '<div class="col-span-full text-center py-10 text-xs sm:text-sm text-zinc-500 bg-white border border-zinc-200 rounded-2xl">Tidak ada data PO yang sesuai filter.</div>';
+        document.getElementById('total-count').innerText = filtered.length + ' PO';
+        document.getElementById('total-qty').innerText = totalQty.toLocaleString('id-ID') + ' Pcs';
+      } else {
+        var filteredCust = (appData.customers || []).filter(function(c) {
+          if (!q) return true;
+          return (
+            String(c.name || '').toLowerCase().indexOf(q) !== -1 ||
+            String(c.address || '').toLowerCase().indexOf(q) !== -1 ||
+            String(c.cp || '').toLowerCase().indexOf(q) !== -1 ||
+            String(c.item || '').toLowerCase().indexOf(q) !== -1 ||
+            String(c.customerType || '').toLowerCase().indexOf(q) !== -1 ||
+            String(c.supplier || '').toLowerCase().indexOf(q) !== -1
+          );
+        });
+
+        filteredCust.forEach(function(c) {
+          var typeBadge = c.customerType
+            ? '<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold bg-zinc-100 text-zinc-700">' + escapeHtml(c.customerType) + '</span>'
+            : '';
+          var supBadge = c.supplier
+            ? '<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold bg-teal-50 text-[#27727B]">Suplyer: ' + escapeHtml(c.supplier) + '</span>'
+            : '';
+          var itemP = c.item
+            ? '<p class="text-[11px] sm:text-xs text-zinc-800 font-medium mb-1">' + escapeHtml(c.item) + '</p>'
+            : '';
+
+          cards.push(
+            '<div class="bg-white border border-zinc-200 rounded-2xl p-3 sm:p-4 shadow-xs flex flex-col justify-between gap-2">' +
+              '<div>' +
+                '<div class="flex items-start justify-between gap-2 mb-1">' +
+                  '<h3 class="text-xs sm:text-sm font-bold text-zinc-900">' + escapeHtml(c.name) + '</h3>' +
+                  '<div class="flex items-center gap-1 shrink-0">' +
+                    '<button onclick="editCustomer(' + c.rowIndex + ')" class="text-[10px] sm:text-xs px-2 py-0.5 sm:py-1 rounded-lg bg-zinc-100 text-zinc-700 font-medium">Edit</button>' +
+                    '<button onclick="removeItem(' + c.rowIndex + ')" class="text-[10px] sm:text-xs px-2 py-0.5 sm:py-1 rounded-lg bg-red-50 text-red-700 font-medium">Hapus</button>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="flex flex-wrap gap-1 mb-1">' + typeBadge + supBadge + '</div>' +
+                itemP +
+                '<p class="text-[11px] sm:text-xs text-zinc-500 leading-relaxed">' + escapeHtml(c.address || 'Alamat kosong') + '</p>' +
+              '</div>' +
+              '<div class="pt-1.5 sm:pt-2 border-t border-zinc-100 text-[11px] sm:text-xs font-semibold text-[#27727B]">' +
+                'Telp: ' + escapeHtml(c.cp || '-') +
+              '</div>' +
+            '</div>'
+          );
+        });
+
+        listEl.innerHTML = cards.length > 0
+          ? cards.join('')
+          : '<div class="col-span-full text-center py-10 text-xs sm:text-sm text-zinc-500 bg-white border border-zinc-200 rounded-2xl">Tidak ada data pelanggan yang sesuai pencarian.</div>';
+      }
+    }
+
+    function exportPurchaseOrderPdf(rowIndex) {
+      var s = (appData.shipments || []).find(function(x) { return x.rowIndex === rowIndex; });
+      if (!s) return;
+
+      var btn = document.getElementById('po-pdf-btn-' + rowIndex);
+      var originalText = btn ? btn.innerText : 'PDF';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = '...';
+      }
+
+      try {
+        var relatedItems = s.po
+          ? (appData.shipments || [])
+              .filter(function(x) { return x.po === s.po; })
+              .sort(function(a, b) { return a.rowIndex - b.rowIndex; })
+          : [s];
+
+        var primary = relatedItems[0] || s;
+
+        var payload = {
+          po: primary.po || '',
+          date: primary.date || '',
+          dateDisplay: primary.dateDisplay || '',
+          supplier: primary.supplier || s.supplier || '',
+          customer: primary.customer || s.customer || '',
+          address: primary.address || s.address || '',
+          cp: primary.cp || s.cp || '',
+          customerType: primary.customerType || s.customerType || '',
+          items: relatedItems.map(function(it) {
+            return {
+              item: it.item || '',
+              expectedShipDate: it.expectedShipDate || '',
+              expectedShipDateDisplay: it.expectedShipDateDisplay || '',
+              qty: it.qty,
+              qtyDisplay: it.qtyDisplay || '',
+              unitPrice: it.unitPrice,
+              shipmentMark: it.shipmentMark || '',
+              endMark: it.endMark || ''
+            };
+          })
+        };
+
+        callGasApi('generatePurchaseOrderPdfA4', [payload])
+          .then(function(res) {
+            downloadBase64Pdf(res.base64, res.fileName);
+            if (btn) {
+              btn.disabled = false;
+              btn.innerText = originalText;
+            }
+          })
+          .catch(function(err) {
+            alert('Gagal mengekspor PDF PO: ' + (err && err.message ? err.message : err));
+            if (btn) {
+              btn.disabled = false;
+              btn.innerText = originalText;
+            }
+          });
+      } catch (err) {
+        alert('Error saat menyiapkan PDF PO: ' + (err && err.message ? err.message : err));
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = originalText;
+        }
+      }
+    }
+
+    function matchesPoAndSj(s, selectedPo, selectedSj) {
+      if (!selectedPo || s.po !== selectedPo) return false;
+      if (!selectedSj || selectedSj === '__ALL__') return true;
+      if (selectedSj === '__EMPTY__') return !s.sj;
+      return s.sj === selectedSj;
+    }
+
+    function populateSuratJalanPoDropdown(preferredPo, preferredSj) {
+      var sjSelect = document.getElementById('sj-select');
+      var poList = [];
+      var poSeen = {};
+
+      (appData.shipments || []).forEach(function(s) {
+        if (s.po && !poSeen[s.po]) {
+          poSeen[s.po] = true;
+          poList.push(s.po);
+        }
+      });
+
+      if (poList.length === 0) {
+        sjSelect.innerHTML = '<option value="">-- Tidak ada PO --</option>';
+        sjSelect.value = '';
+        populateSjNumberDropdown('', '');
+        return;
+      }
+
+      sjSelect.innerHTML = poList.map(function(poCode) {
+        var esc = escapeHtml(poCode);
+        return '<option value="' + esc + '">' + esc + '</option>';
+      }).join('');
+
+      var resolvedPreferredSj = preferredSj;
+      if (preferredPo && poSeen[preferredPo]) {
+        sjSelect.value = preferredPo;
+      } else if (appData.suratJalan && appData.suratJalan.noPoSj) {
+        if (poSeen[appData.suratJalan.noPoSj]) {
+          sjSelect.value = appData.suratJalan.noPoSj;
+        } else {
+          var sjMatch = (appData.shipments || []).find(function(s) { return s.sj === appData.suratJalan.noPoSj; });
+          if (sjMatch && sjMatch.po && poSeen[sjMatch.po]) {
+            sjSelect.value = sjMatch.po;
+            if (!resolvedPreferredSj) resolvedPreferredSj = sjMatch.sj;
+          }
+        }
+      }
+
+      populateSjNumberDropdown(sjSelect.value, resolvedPreferredSj);
+    }
+
+    function populateSjNumberDropdown(selectedPo, preferredSj) {
+      var sjNoSelect = document.getElementById('sj-no-select');
+      currentSjGroups = [];
+
+      if (!selectedPo) {
+        sjNoSelect.innerHTML = '<option value="">-- Tidak ada SJ --</option>';
+        renderSjQuickPills();
+        return;
+      }
+
+      var rows = (appData.shipments || [])
+        .filter(function(s) { return s.po === selectedPo; })
+        .sort(function(a, b) { return a.rowIndex - b.rowIndex; });
+
+      var groupMap = {};
+      rows.forEach(function(r) {
+        var key = r.sj || '__EMPTY__';
+        if (!groupMap[key]) {
+          groupMap[key] = {
+            value: key,
+            label: r.sj || '(Tanpa No SJ)',
+            totalQty: 0,
+            allTerkirim: true,
+            count: 0
+          };
+          currentSjGroups.push(groupMap[key]);
+        }
+        var g = groupMap[key];
+        if (typeof r.qty === 'number' && !isNaN(r.qty)) g.totalQty += r.qty;
+        if (r.status !== 'Terkirim') g.allTerkirim = false;
+        g.count += 1;
+      });
+
+      var opts = currentSjGroups.map(function(g) {
+        var qtyTxt = g.totalQty > 0 ? ' (' + g.totalQty.toLocaleString('id-ID') + ' Pcs)' : '';
+        return '<option value="' + escapeHtml(g.value) + '">' + escapeHtml(g.label + qtyTxt) + '</option>';
+      });
+
+      if (currentSjGroups.length > 1) {
+        opts.push('<option value="__ALL__">Semua SJ Gabungan (' + currentSjGroups.length + ' SJ)</option>');
+      }
+
+      sjNoSelect.innerHTML = opts.join('');
+
+      if (preferredSj && (groupMap[preferredSj] || (preferredSj === '__ALL__' && currentSjGroups.length > 1))) {
+        sjNoSelect.value = preferredSj;
+      } else if (currentSjGroups.length > 0) {
+        sjNoSelect.value = currentSjGroups[0].value;
+      }
+
+      renderSjQuickPills();
+    }
+
+    function renderSjQuickPills() {
+      var pillsEl = document.getElementById('sj-quick-pills');
+      var selectedPo = document.getElementById('sj-select').value;
+      var selectedSj = document.getElementById('sj-no-select').value;
+
+      if (currentSjGroups.length <= 1) {
+        pillsEl.classList.add('hidden');
+        pillsEl.classList.remove('flex');
+        pillsEl.innerHTML = '';
+        return;
+      }
+
+      pillsEl.classList.remove('hidden');
+      pillsEl.classList.add('flex');
+
+      var parts = ['<span class="text-[10px] sm:text-[11px] font-semibold text-zinc-500 mr-1">Pengiriman ' + escapeHtml(selectedPo) + ' (' + currentSjGroups.length + ' SJ):</span>'];
+      currentSjGroups.forEach(function(g, idx) {
+        var isActive = selectedSj === g.value;
+        var dotCls = g.allTerkirim ? 'bg-green-500' : 'bg-amber-500';
+        var btnCls = isActive
+          ? 'bg-[#C1232B] text-white border-[#C1232B]'
+          : 'bg-zinc-50 text-zinc-700 border-zinc-200 hover:bg-zinc-100';
+        var qtyBadge = g.totalQty > 0 ? ' - ' + g.totalQty.toLocaleString('id-ID') + ' Pcs' : '';
+        parts.push(
+          '<button type="button" onclick="selectSjQuickByIndex(' + idx + ')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold border transition ' + btnCls + '">' +
+            '<span class="w-1.5 h-1.5 rounded-full ' + (isActive ? 'bg-white' : dotCls) + '"></span>' +
+            '<span>' + escapeHtml(g.label + qtyBadge) + '</span>' +
+          '</button>'
+        );
+      });
+
+      pillsEl.innerHTML = parts.join('');
+    }
+
+    function selectSjQuickByIndex(idx) {
+      var g = currentSjGroups[idx];
+      if (!g) return;
+      document.getElementById('sj-no-select').value = g.value;
+      onSuratJalanNoChange();
+    }
+
+    function openSuratJalanForRow(rowIndex) {
+      var s = (appData.shipments || []).find(function(x) { return x.rowIndex === rowIndex; });
+      if (!s || !s.po) return;
+      populateSuratJalanPoDropdown(s.po, s.sj || '__EMPTY__');
+      onSuratJalanNoChange();
+      switchTab('suratjalan');
+    }
+
+    function onSuratJalanPoChange() {
+      var selectedPo = document.getElementById('sj-select').value;
+      populateSjNumberDropdown(selectedPo, '');
+      onSuratJalanNoChange();
+    }
+
+    function onSuratJalanNoChange() {
+      var selectedPo = document.getElementById('sj-select').value;
+      var selectedSj = document.getElementById('sj-no-select').value;
+      loadSuratJalanInputsForSelection(selectedPo, selectedSj, false);
+      document.getElementById('packing-save-status').innerText = '';
+      renderSjQuickPills();
+      renderSuratJalanFromPo();
+    }
+
+    function onPackingInput() {
+      renderSuratJalanFromPo();
+      var statusEl = document.getElementById('packing-save-status');
+      statusEl.innerText = 'Menyimpan packing ke Database...';
+      statusEl.className = 'text-[10px] sm:text-[11px] text-amber-600 min-h-[14px]';
+
+      clearTimeout(packingTimer);
+      packingTimer = setTimeout(function() {
+        var noPo = document.getElementById('sj-select').value;
+        var noSj = document.getElementById('sj-no-select').value;
+        var p1 = document.getElementById('sj-packing1').value;
+        var p2 = document.getElementById('sj-packing2').value;
+        if (!noPo) return;
+
+        callGasApi('savePackingByPo', [noPo, noSj, p1, p2])
+          .then(function(res) {
+            (appData.shipments || []).forEach(function(s) {
+              if (matchesPoAndSj(s, noPo, noSj)) s.packing = res.packing;
+            });
+            saveCachedAppData(appData);
+            statusEl.innerText = 'Packing otomatis tersimpan ke sheet Database.';
+            statusEl.className = 'text-[10px] sm:text-[11px] text-green-700 font-medium min-h-[14px]';
+          })
+          .catch(function(err) {
+            statusEl.innerText = 'Gagal menyimpan packing: ' + (err && err.message ? err.message : err);
+            statusEl.className = 'text-[10px] sm:text-[11px] text-red-600 min-h-[14px]';
+          });
+      }, 650);
+    }
+
+    function getUniqueNonEmpty(arr) {
+      var out = [];
+      var seen = {};
+      arr.forEach(function(val) {
+        var v = String(val || '').trim();
+        if (v && !seen[v]) {
+          seen[v] = true;
+          out.push(v);
+        }
+      });
+      return out;
+    }
+
+    function renderSuratJalanFromPo() {
+      var selectedPo = document.getElementById('sj-select').value;
+      var selectedSj = document.getElementById('sj-no-select').value;
+      var shipDate = document.getElementById('sj-ship-date').value;
+      var courier = document.getElementById('sj-courier').value;
+      var licence = document.getElementById('sj-licence').value;
+      var packing1 = document.getElementById('sj-packing1').value;
+      var packing2 = document.getElementById('sj-packing2').value;
+
+      var sjMeta = appData.suratJalan || {};
+      document.getElementById('sj-comp-name').innerText = sjMeta.companyName || 'CV. SAKIRA SUPPLY SOLUTION';
+      document.getElementById('sj-comp-addr1').innerText = sjMeta.companyAddr1 || '';
+      document.getElementById('sj-comp-addr2').innerText = sjMeta.companyAddr2 || '';
+      document.getElementById('sj-comp-addr3').innerText = sjMeta.companyAddr3 || '';
+      document.getElementById('sj-comp-phone').innerText = sjMeta.companyPhone || '';
+      document.getElementById('sj-title').innerText = sjMeta.title || 'DELIVERY NOTE';
+
+      if (sjMeta.signatures) {
+        document.getElementById('sig-dibuat').innerText = sjMeta.signatures.dibuat;
+        document.getElementById('sig-diketahui').innerText = sjMeta.signatures.diketahui;
+        document.getElementById('sig-security').innerText = sjMeta.signatures.security;
+        document.getElementById('sig-driver').innerText = sjMeta.signatures.driver;
+        document.getElementById('sig-diterima').innerText = sjMeta.signatures.diterima;
+      }
+
+      var matchedRows = (appData.shipments || [])
+        .filter(function(s) { return matchesPoAndSj(s, selectedPo, selectedSj); })
+        .sort(function(a, b) { return a.rowIndex - b.rowIndex; });
+
+      var first = matchedRows[0] || {};
+      var sjNumbers = getUniqueNonEmpty(matchedRows.map(function(r) { return r.sj; })).join(', ');
+      var displayedDate = shipDate ? formatSjDateLong(shipDate) : (first.dateDisplay || '-');
+
+      document.getElementById('sj-no-posj').innerText = selectedPo || '-';
+      document.getElementById('sj-no-sj').innerText = sjNumbers || '-';
+      document.getElementById('sj-date').innerText = displayedDate;
+      document.getElementById('sj-courier-val').innerText = courier || '-';
+      document.getElementById('sj-licence-val').innerText = licence || '-';
+
+      document.getElementById('sj-deliver-name').innerText = first.customer || '-';
+      document.getElementById('sj-deliver-addr').innerText = first.address || '-';
+      document.getElementById('sj-deliver-telp').innerText = first.cp || '-';
+
+      var tbody = document.getElementById('sj-items-body');
+      var totalRows = Math.max(3, matchedRows.length);
+      var remarksCombined = getUniqueNonEmpty(matchedRows.map(function(r) { return r.remaks || r.endMark || ''; })).join(', ');
+      var rowHtmls = [];
+
+      for (var i = 0; i < totalRows; i++) {
+        var row = matchedRows[i];
+        var packingHtml = i === 0
+          ? [packing1, packing2].filter(Boolean).map(escapeHtml).join('<br>')
+          : '';
+        var remarksTd = i === 0
+          ? '<td rowspan="' + totalRows + '" class="border border-zinc-900 px-1.5 py-1.5 sm:px-2 sm:py-2 text-center align-middle">' + escapeHtml(remarksCombined) + '</td>'
+          : '';
+
+        rowHtmls.push(
+          '<tr>' +
+            '<td class="border border-zinc-900 px-1.5 py-1.5 sm:px-2 sm:py-2 text-center align-middle">' + (i + 1) + '</td>' +
+            '<td class="border border-zinc-900 px-1.5 py-1.5 sm:px-2 sm:py-2 align-middle">' + (row ? escapeHtml(row.item) : '') + '</td>' +
+            '<td class="border border-zinc-900 px-1.5 py-1.5 sm:px-2 sm:py-2 text-center align-middle">' + packingHtml + '</td>' +
+            '<td class="border border-zinc-900 px-1.5 py-1.5 sm:px-2 sm:py-2 text-center align-middle">' + (row ? escapeHtml(row.qtyDisplay) : '') + '</td>' +
+            remarksTd +
+          '</tr>'
+        );
+      }
+      tbody.innerHTML = rowHtmls.join('');
+
+      var sjShipMarks = getUniqueNonEmpty(matchedRows.map(function(r) { return r.shipmentMark; })).join(', ');
+      var sjCustType = getUniqueNonEmpty(matchedRows.map(function(r) { return r.customerType; })).join(', ') || (first.customerType || '');
+      var sjCustName = first.customer || '';
+      var sjEndMarks = getUniqueNonEmpty(matchedRows.map(function(r) { return r.endMark; })).join(', ');
+
+      var sjMainParts = [sjShipMarks, sjCustType, sjCustName].filter(Boolean);
+      var sjFooterHtml = '';
+      if (sjMainParts.length > 0 && sjEndMarks) {
+        sjFooterHtml = escapeHtml(sjMainParts.join('/')) + '/<br>' + escapeHtml('/' + sjEndMarks);
+      } else {
+        var sjAllParts = sjMainParts.concat(sjEndMarks ? [sjEndMarks] : []);
+        sjFooterHtml = sjAllParts.length > 0 ? escapeHtml(sjAllParts.join('/')) : '';
+      }
+      document.getElementById('sj-footer-mark').innerHTML = sjFooterHtml;
+    }
+
+    function exportSuratJalanPdfA5() {
+      var selectedPo = document.getElementById('sj-select').value;
+      if (!selectedPo) {
+        alert('Pilih No PO terlebih dahulu.');
+        return;
+      }
+
+      var btn = document.getElementById('sj-export-pdf-btn');
+      var statusEl = document.getElementById('packing-save-status');
+      var originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>Membuat PDF...</span>';
+      statusEl.innerText = 'Menyiapkan dokumen PDF A5...';
+      statusEl.className = 'text-[10px] sm:text-[11px] text-amber-600 min-h-[14px]';
+
+      try {
+        var selectedSj = document.getElementById('sj-no-select').value;
+        var shipDate = document.getElementById('sj-ship-date').value;
+        var courier = document.getElementById('sj-courier').value;
+        var licence = document.getElementById('sj-licence').value;
+        var packing1 = document.getElementById('sj-packing1').value;
+        var packing2 = document.getElementById('sj-packing2').value;
+
+        var sjMeta = appData.suratJalan || {};
+        var matchedRows = (appData.shipments || [])
+          .filter(function(s) { return matchesPoAndSj(s, selectedPo, selectedSj); })
+          .sort(function(a, b) { return a.rowIndex - b.rowIndex; });
+
+        var first = matchedRows[0] || {};
+        var sjNumbers = getUniqueNonEmpty(matchedRows.map(function(r) { return r.sj; })).join(', ');
+        var displayedDate = shipDate ? formatSjDateLong(shipDate) : (first.dateDisplay || '');
+        var sjShipMarks = getUniqueNonEmpty(matchedRows.map(function(r) { return r.shipmentMark; })).join(', ');
+        var sjCustType = getUniqueNonEmpty(matchedRows.map(function(r) { return r.customerType; })).join(', ') || (first.customerType || '');
+        var sjCustName = first.customer || '';
+        var sjEndMarks = getUniqueNonEmpty(matchedRows.map(function(r) { return r.endMark; })).join(', ');
+
+        var payload = {
+          companyName: sjMeta.companyName || 'CV. SAKIRA SUPPLY SOLUTION',
+          companyAddr1: sjMeta.companyAddr1 || '',
+          companyAddr2: sjMeta.companyAddr2 || '',
+          companyAddr3: sjMeta.companyAddr3 || '',
+          companyPhone: sjMeta.companyPhone || '',
+          title: sjMeta.title || 'DELIVERY NOTE',
+          noPo: selectedPo,
+          noSj: sjNumbers,
+          date: displayedDate,
+          courierType: courier,
+          licenceNo: licence,
+          deliverName: first.customer || '',
+          deliverAddr: first.address || '',
+          deliverTelp: first.cp || '',
+          packing1: packing1,
+          packing2: packing2,
+          items: matchedRows.map(function(r) {
+            return {
+              partName: r.item || '',
+              qty: r.qtyDisplay || '',
+              remarks: r.remaks || r.endMark || ''
+            };
+          }),
+          footerMark: [sjShipMarks, sjCustType, sjCustName].filter(Boolean).join('/') + (sjEndMarks ? '//' + sjEndMarks : ''),
+          shipmentMark: sjShipMarks,
+          customerType: sjCustType,
+          customer: sjCustName,
+          endMark: sjEndMarks,
+          signatures: sjMeta.signatures || {
+            dibuat: 'DIBUAT',
+            diketahui: 'DIKETAHUI',
+            security: 'SECURITY',
+            driver: 'DRIVER',
+            diterima: 'Diterima Oleh :'
+          }
+        };
+
+        callGasApi('generateSuratJalanPdfA5', [payload])
+          .then(function(res) {
+            downloadBase64Pdf(res.base64, res.fileName);
+            btn.disabled = false;
+            btn.innerHTML = originalHtml;
+            statusEl.innerText = 'PDF A5 berhasil diunduh: ' + res.fileName;
+            statusEl.className = 'text-[10px] sm:text-[11px] text-green-700 font-medium min-h-[14px]';
+          })
+          .catch(function(err) {
+            alert('Gagal mengekspor PDF: ' + (err && err.message ? err.message : err));
+            btn.disabled = false;
+            btn.innerHTML = originalHtml;
+            statusEl.innerText = 'Gagal mengekspor PDF: ' + (err && err.message ? err.message : err);
+            statusEl.className = 'text-[10px] sm:text-[11px] text-red-600 min-h-[14px]';
+          });
+      } catch (err) {
+        alert('Error saat menyiapkan PDF Surat Jalan: ' + (err && err.message ? err.message : err));
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+        statusEl.innerText = 'Error: ' + (err && err.message ? err.message : err);
+        statusEl.className = 'text-[10px] sm:text-[11px] text-red-600 min-h-[14px]';
+      }
+    }
+
+    function applySuratJalanChanges() {
+      var noPo = document.getElementById('sj-select').value;
+      if (!noPo) return;
+
+      var btn = document.getElementById('sj-apply-btn');
+      btn.disabled = true;
+      btn.innerText = 'Menyimpan...';
+
+      var noSj = document.getElementById('sj-no-select').value;
+      var shipDate = document.getElementById('sj-ship-date').value;
+      var courier = document.getElementById('sj-courier').value;
+      var licence = document.getElementById('sj-licence').value;
+      var packing1 = document.getElementById('sj-packing1').value;
+      var packing2 = document.getElementById('sj-packing2').value;
+
+      callGasApi('updateSuratJalanSelection', [noPo, noSj, courier, licence, packing1, packing2, shipDate])
+        .then(function(updatedSj) {
+          appData.suratJalan = updatedSj;
+          var combined = [packing1, packing2].map(function(v) { return v.trim(); }).filter(Boolean).join(String.fromCharCode(10));
+          var formattedDateDisp = shipDate ? formatSjDateDisplay(shipDate) : '';
+          (appData.shipments || []).forEach(function(s) {
+            if (matchesPoAndSj(s, noPo, noSj)) {
+              if (shipDate) {
+                s.date = shipDate;
+                s.dateDisplay = formattedDateDisp;
+              }
+              s.packing = combined;
+              s.courierType = courier.trim();
+              s.licenceNo = licence.trim();
+            }
+          });
+          saveCachedAppData(appData);
+          btn.disabled = false;
+          btn.innerText = 'Simpan ke Sheet';
+          document.getElementById('packing-save-status').innerText = 'Semua perubahan tersimpan ke sheet Database & Surat Jalan.';
+          document.getElementById('packing-save-status').className = 'text-[10px] sm:text-[11px] text-green-700 font-medium min-h-[14px]';
+          renderSuratJalanFromPo();
+        })
+        .catch(function(err) {
+          alert('Gagal menyimpan data: ' + (err && err.message ? err.message : err));
+          btn.disabled = false;
+          btn.innerText = 'Simpan ke Sheet';
+        });
+    }
+
+    function requestStatusChange(rowIndex, newStatus) {
+      var item = (appData.shipments || []).find(function(x) { return x.rowIndex === rowIndex; });
+      if (!item || item.status === newStatus) return;
+
+      pendingStatusChange = { rowIndex: rowIndex, newStatus: newStatus };
+      var msgEl = document.getElementById('status-confirm-msg');
+      var yesBtn = document.getElementById('status-confirm-yes');
+
+      msgEl.innerHTML = 'Apakah Anda yakin ingin mengubah status PO untuk <strong>' + escapeHtml(item.sj || item.po || 'data ini') + '</strong> (' + escapeHtml(item.customer) + ') menjadi <strong>' + escapeHtml(newStatus) + '</strong>?';
+      yesBtn.className = 'px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold text-white ' + (newStatus === 'Terkirim' ? 'bg-green-600' : 'bg-amber-500');
+
+      var modal = document.getElementById('status-confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeStatusConfirm() {
+      pendingStatusChange = null;
+      var modal = document.getElementById('status-confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmStatusChange() {
+      if (!pendingStatusChange) return;
+      var rowIndex = pendingStatusChange.rowIndex;
+      var newStatus = pendingStatusChange.newStatus;
+      closeStatusConfirm();
+
+      var item = (appData.shipments || []).find(function(x) { return x.rowIndex === rowIndex; });
+      var prevStatus = item ? item.status : null;
+      if (item) {
+        item.status = newStatus;
+        render();
+      }
+
+      callGasApi('updateStatusPO', [rowIndex, newStatus])
+        .then(function(res) {
+          appData = res || appData;
+          saveCachedAppData(appData);
+          setSyncState('ok');
+          render();
+        })
+        .catch(function(err) {
+          if (item && prevStatus !== null) {
+            item.status = prevStatus;
+            render();
+          }
+          alert('Gagal memperbarui status: ' + (err && err.message ? err.message : err));
+          loadData();
+        });
+    }
+
+    function openModal() {
+      editingRowIndex = null;
+      remaksManuallyEdited = false;
+      document.getElementById('data-form').reset();
+      var isShip = activeTab === 'shipments';
+      document.getElementById('shipment-fields').classList.toggle('hidden', !isShip);
+      document.getElementById('customer-fields').classList.toggle('hidden', isShip);
+      document.getElementById('modal-title').innerText = isShip ? 'Tambah PO' : 'Tambah Pelanggan';
+
+      if (isShip) {
+        document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('f-status').value = 'On Proses';
+        populateCustomerTypeDropdown('');
+        populateItemDropdown('', '');
+        populateSupplierDropdown('');
+      }
+
+      var backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function openDatePicker(el) {
+      if (el && typeof el.showPicker === 'function') {
+        try {
+          el.showPicker();
+        } catch (err) {
+          // Abaikan jika browser membatasi showPicker
+        }
+      }
+    }
+
+    function formatUnitPrice(s) {
+      if (!s) return '';
+      var disp = String(s.unitPriceDisplay || '').trim();
+      if (disp && /[^0-9.-]/.test(disp)) return disp;
+      if (typeof s.unitPrice === 'number' && !isNaN(s.unitPrice)) {
+        return s.unitPrice.toLocaleString('id-ID');
+      }
+      return disp;
+    }
+
+    function editShipment(rowIndex) {
+      var s = (appData.shipments || []).find(function(x) { return x.rowIndex === rowIndex; });
+      if (!s) return;
+      openModal();
+      editingRowIndex = rowIndex;
+      document.getElementById('modal-title').innerText = 'Edit PO';
+      document.getElementById('f-date').value = s.date;
+      document.getElementById('f-expected-ship-date').value = s.expectedShipDate || '';
+      document.getElementById('f-qty').value = s.qty;
+      document.getElementById('f-unit-price').value = s.unitPrice !== '' && s.unitPrice !== undefined ? s.unitPrice : '';
+      document.getElementById('f-po').value = s.po;
+      document.getElementById('f-sj').value = s.sj;
+      document.getElementById('f-customer').value = s.customer;
+
+      var custMatch = (appData.customers || []).find(function(c) { return c.name === s.customer && c.customerType; });
+      populateCustomerTypeDropdown(s.customerType || (custMatch ? custMatch.customerType : ''));
+
+      var supMatch = (appData.customers || []).find(function(c) { return c.name === s.customer && c.supplier; });
+      populateSupplierDropdown(s.supplier || (supMatch ? supMatch.supplier : ''));
+
+      populateItemDropdown(s.customer, s.item);
+      document.getElementById('f-status').value = s.status || 'On Proses';
+      document.getElementById('f-smark').value = s.shipmentMark;
+      document.getElementById('f-emark').value = s.endMark;
+      document.getElementById('f-remaks').value = s.remaks || s.po;
+      remaksManuallyEdited = Boolean(s.remaks && s.remaks !== s.po);
+    }
+
+    function editCustomer(rowIndex) {
+      var c = (appData.customers || []).find(function(x) { return x.rowIndex === rowIndex; });
+      if (!c) return;
+      openModal();
+      editingRowIndex = rowIndex;
+      document.getElementById('modal-title').innerText = 'Edit Pelanggan';
+      document.getElementById('c-name').value = c.name;
+      document.getElementById('c-type').value = c.customerType;
+      document.getElementById('c-supplier').value = c.supplier || '';
+      document.getElementById('c-item').value = c.item;
+      document.getElementById('c-address').value = c.address;
+      document.getElementById('c-cp').value = c.cp;
+    }
+
+    function closeModal() {
+      var backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      var saveBtn = document.getElementById('save-btn');
+      saveBtn.disabled = true;
+      saveBtn.innerText = 'Menyimpan...';
+
+      var onDone = function(res) {
+        appData = res || appData;
+        saveCachedAppData(appData);
+        setSyncState('ok');
+        populateDropdowns();
+        saveBtn.disabled = false;
+        saveBtn.innerText = 'Simpan';
+        closeModal();
+        render();
+      };
+
+      var onErr = function(err) {
+        alert('Error: ' + (err && err.message ? err.message : err));
+        saveBtn.disabled = false;
+        saveBtn.innerText = 'Simpan';
+      };
+
+      if (activeTab === 'shipments') {
+        var payload = {
+          rowIndex: editingRowIndex,
+          date: document.getElementById('f-date').value,
+          expectedShipDate: document.getElementById('f-expected-ship-date').value,
+          qty: document.getElementById('f-qty').value,
+          unitPrice: document.getElementById('f-unit-price').value,
+          po: document.getElementById('f-po').value,
+          sj: document.getElementById('f-sj').value,
+          customer: document.getElementById('f-customer').value,
+          customerType: document.getElementById('f-customer-type').value,
+          supplier: document.getElementById('f-supplier').value,
+          status: document.getElementById('f-status').value,
+          item: document.getElementById('f-item').value,
+          shipmentMark: document.getElementById('f-smark').value,
+          endMark: document.getElementById('f-emark').value,
+          remaks: document.getElementById('f-remaks').value
+        };
+        callGasApi('saveShipment', [payload]).then(onDone).catch(onErr);
+      } else {
+        var custPayload = {
+          rowIndex: editingRowIndex,
+          name: document.getElementById('c-name').value,
+          customerType: document.getElementById('c-type').value,
+          supplier: document.getElementById('c-supplier').value,
+          item: document.getElementById('c-item').value,
+          address: document.getElementById('c-address').value,
+          cp: document.getElementById('c-cp').value
+        };
+        callGasApi('saveCustomer', [custPayload]).then(onDone).catch(onErr);
+      }
+    }
+
+    function removeItem(rowIndex) {
+      if (!confirm('Yakin ingin menghapus data ini?')) return;
+      var fn = activeTab === 'shipments' ? 'deleteShipment' : 'deleteCustomer';
+      callGasApi(fn, [rowIndex])
+        .then(function(res) {
+          appData = res || appData;
+          saveCachedAppData(appData);
+          setSyncState('ok');
+          populateDropdowns();
+          render();
+        })
+        .catch(function(err) {
+          alert('Gagal menghapus data: ' + (err && err.message ? err.message : err));
+        });
+    }
+
+    setupPwaInstall();
+    loadData();
+  </script>
+</body>
+</html>
