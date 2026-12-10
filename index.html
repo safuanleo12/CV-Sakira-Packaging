@@ -2,26 +2,10 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Sakira Supply - Surat Jalan &amp; PO</title>
-  <meta name="description" content="Aplikasi PWA Database Surat Jalan &amp; Purchase Order - CV. Sakira Supply Solution" />
-  <meta name="theme-color" content="#C1232B" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Sakira Supply" />
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #F9F9FA;
-    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #F9F9FA; }
     input, select, textarea { box-sizing: border-box; max-width: 100%; }
-    .safe-bottom { padding-bottom: max(0.25rem, env(safe-area-inset-bottom)); }
     .date-click-picker { position: relative; cursor: pointer; }
     .date-click-picker::-webkit-calendar-picker-indicator {
       position: absolute;
@@ -33,13 +17,9 @@
       cursor: pointer;
       background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2352525b' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'/%3E%3C/svg%3E") no-repeat right 0.65rem center / 1rem 1rem;
     }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-    .animate-spin-fast { animation: spin 0.8s linear infinite; }
     @media print {
       @page { size: A5 landscape; margin: 6mm; }
-      header, nav, #filter-bar, #summary-strip, #sj-controls, #add-btn, #sync-banner, .no-print { display: none !important; }
+      header, nav, #filter-bar, #summary-strip, #sj-controls, #add-btn, .no-print { display: none !important; }
       body { background-color: #FFFFFF !important; padding: 0 !important; }
       #sj-paper { border: 2px solid #000 !important; box-shadow: none !important; margin: 0 !important; padding: 6mm !important; max-width: 100% !important; }
     }
@@ -49,36 +29,13 @@
   <!-- Header -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-zinc-200 px-3 sm:px-4 py-2.5 sm:py-3">
     <div class="max-w-5xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <img src="./icons/icon-192.png" alt="Logo Sakira Supply" class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-zinc-200 bg-white object-contain p-0.5 shrink-0" />
-        <div class="min-w-0">
-          <p class="text-[9px] sm:text-[10px] font-mono uppercase tracking-widest text-zinc-500 truncate">CV. Sakira Supply Solution</p>
-          <h1 class="text-sm sm:text-xl font-bold text-zinc-900 leading-tight truncate">
-            Database <span class="text-[#C1232B]">Surat Jalan</span> &amp; PO
-          </h1>
-        </div>
+      <div>
+        <p class="text-[9px] sm:text-[10px] font-mono uppercase tracking-widest text-zinc-500">CV. Sakira Supply Solution</p>
+        <h1 class="text-sm sm:text-xl font-bold text-zinc-900 leading-tight">
+          Database <span class="text-[#C1232B]">Surat Jalan</span> &amp; PO
+        </h1>
       </div>
-
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- Install PWA Button (muncul otomatis saat browser mendukung install) -->
-        <button id="pwa-install-btn" type="button" onclick="promptInstallPwa()" title="Install Aplikasi"
-          class="hidden no-print inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-[#27727B] text-white hover:opacity-95 transition">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
-          </svg>
-          <span class="hidden md:inline">Install App</span>
-        </button>
-
-        <!-- Tombol Refresh / Sinkronisasi -->
-        <button id="refresh-btn" type="button" onclick="loadData(true)" title="Sinkronkan Data Google Sheets"
-          class="no-print inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl border border-zinc-200 bg-white text-[11px] font-semibold text-zinc-700 hover:bg-zinc-50 transition">
-          <svg id="refresh-icon" class="w-3.5 h-3.5 text-zinc-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          <span id="sync-status-label" class="hidden sm:inline">Sync</span>
-        </button>
-
-        <!-- Desktop Tabs -->
+      <div class="flex items-center gap-2">
         <div class="hidden sm:inline-flex p-1 rounded-xl bg-zinc-100">
           <button id="tab-shipments" onclick="switchTab('shipments')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#C1232B] text-white transition whitespace-nowrap">
             Daftar PO
@@ -96,14 +53,6 @@
 
   <!-- Main Content -->
   <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-3 sm:pt-4 space-y-3 sm:space-y-4">
-    <!-- Offline / Sync Notice Banner -->
-    <div id="sync-banner" class="hidden no-print items-center justify-between gap-2 px-3 py-2 rounded-xl border text-[11px] sm:text-xs font-medium">
-      <span id="sync-banner-text"></span>
-      <button type="button" onclick="loadData(true)" class="shrink-0 px-2.5 py-1 rounded-lg bg-white/80 border border-current/20 font-bold hover:bg-white transition">
-        Muat Ulang
-      </button>
-    </div>
-
     <!-- Filter & Search -->
     <div id="filter-bar" class="flex flex-col sm:flex-row gap-2">
       <input id="search-input" type="text" oninput="render()" placeholder="Cari PO, Surat Jalan, Pelanggan, Item..."
@@ -114,6 +63,8 @@
           <option value="ALL">Semua Status</option>
           <option value="On Proses">On Proses</option>
           <option value="Terkirim">Terkirim</option>
+          <option value="DO_ADA">Sudah Ada Foto DO</option>
+          <option value="DO_BELUM">Belum Ada Foto DO</option>
         </select>
         <select id="customer-filter" onchange="render()"
           class="px-2.5 py-2 sm:px-3 sm:py-2.5 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white font-medium">
@@ -123,22 +74,23 @@
     </div>
 
     <!-- Summary Strip -->
-    <div id="summary-strip" class="flex items-center justify-between bg-white border border-zinc-200 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 text-[11px] sm:text-xs">
-      <span class="text-zinc-500">Total Data: <strong id="total-count" class="text-zinc-900">0</strong></span>
+    <div id="summary-strip" class="flex flex-wrap items-center justify-between gap-2 bg-white border border-zinc-200 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 text-[11px] sm:text-xs">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span class="text-zinc-500">Total Data: <strong id="total-count" class="text-zinc-900">0</strong></span>
+        <span class="text-emerald-700 font-medium">Foto DO: <strong id="total-do-ada">0</strong></span>
+        <span class="text-amber-700 font-medium">Belum DO: <strong id="total-do-belum">0</strong></span>
+      </div>
       <span class="text-zinc-500">Total Qty: <strong id="total-qty" class="text-[#27727B]">0 Pcs</strong></span>
     </div>
 
     <!-- Loading Indicator -->
-    <div id="loading" class="text-center py-10 text-xs sm:text-sm text-zinc-500 space-y-2">
-      <div id="loading-text">Memuat data dari Google Sheets...</div>
-      <button id="loading-retry-btn" type="button" onclick="loadData(true)"
-        class="hidden px-4 py-2 rounded-xl bg-[#C1232B] text-white text-xs font-bold hover:bg-[#a61d24] transition">
-        Coba Lagi
-      </button>
-    </div>
+    <div id="loading" class="text-center py-10 text-xs sm:text-sm text-zinc-500">Memuat data dari Google Sheets...</div>
 
     <!-- List Container (Daftar PO & Pelanggan) -->
     <div id="list-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3 hidden"></div>
+
+    <!-- Hidden File Input untuk Upload Foto DO -->
+    <input id="do-file-input" type="file" accept="image/*" class="hidden" onchange="handleDoFileSelected(event)" />
 
     <!-- Surat Jalan View -->
     <div id="suratjalan-container" class="hidden space-y-3 sm:space-y-4">
@@ -201,7 +153,7 @@
           </div>
         </div>
 
-        <div id="packing-save-status" class="text-[10px] sm:text-[11px] text-zinc-500 min-h-[14px]"></div>
+        <div id="packing-save-status" class="text-[10px] sm:text-[11px] text-zinc-500 h-3.5"></div>
 
         <datalist id="packing-presets">
           <option value="8 Bal @ 1200 Pcs"></option>
@@ -304,7 +256,7 @@
   </button>
 
   <!-- Bottom Tab Navigation khusus Mobile View -->
-  <nav class="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-zinc-200 px-2 pt-1 safe-bottom shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
+  <nav class="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-zinc-200 px-2 py-1 shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
     <div class="grid grid-cols-3 gap-1">
       <button id="mob-tab-shipments" onclick="switchTab('shipments')" class="flex flex-col items-center justify-center py-1 rounded-xl text-[#C1232B] bg-red-50/70 transition">
         <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -327,6 +279,43 @@
       </button>
     </div>
   </nav>
+
+  <!-- Modal Lihat Foto Delivery Order (DO) -->
+  <div id="do-preview-modal" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-3 sm:p-4" onclick="closeDoModal()">
+    <div class="w-full max-w-2xl bg-white rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3 max-h-[92vh] flex flex-col" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-zinc-100">
+        <div>
+          <h3 id="do-modal-title" class="text-sm sm:text-base font-bold text-zinc-900">Foto Delivery Order (DO)</h3>
+          <p id="do-modal-subtitle" class="text-[11px] text-zinc-500"></p>
+        </div>
+        <button type="button" onclick="closeDoModal()" class="text-zinc-400 hover:text-zinc-700 text-xl font-bold px-2">&times;</button>
+      </div>
+
+      <div id="do-image-wrapper" class="flex-1 overflow-auto bg-zinc-100 rounded-xl flex items-center justify-center p-2 min-h-[240px] max-h-[65vh]">
+        <div id="do-image-loading" class="text-xs text-zinc-500 py-8">Memuat foto Delivery Order...</div>
+        <img id="do-preview-img" alt="Foto Delivery Order" class="hidden max-w-full max-h-[62vh] object-contain rounded-lg shadow-xs" />
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-100">
+        <div class="flex items-center gap-1.5">
+          <button id="do-replace-btn" type="button" onclick="replaceDoFromModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+            Ganti Foto DO
+          </button>
+          <button id="do-delete-btn" type="button" onclick="deleteDoFromModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-50 text-red-700 hover:bg-red-100 transition">
+            Hapus Foto
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <a id="do-open-drive-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 transition">
+            Buka Tab Baru
+          </a>
+          <button type="button" onclick="closeDoModal()" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-zinc-900 text-white">
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Konfirmasi Ubah Status PO -->
   <div id="status-confirm-modal" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4" onclick="closeStatusConfirm()">
@@ -467,11 +456,6 @@
   </div>
 
   <script>
-    // Konfigurasi endpoint Google Apps Script Web App
-    var GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwyz_JLhd2w1d_7HcAPZgPIyy1Dlq9-SB2J3lMVn_aZg5ZBoOPZ2T2VKD1ffs045Kqj/exec';
-    var CACHE_KEY = 'sakira_supply_pwa_data_v1';
-    var CACHE_TS_KEY = 'sakira_supply_pwa_ts_v1';
-
     var appData = { shipments: [], customers: [], suppliers: [], customerTypes: [], items: [], suratJalan: null, logoDataUri: '' };
     var activeTab = 'shipments';
     var editingRowIndex = null;
@@ -480,197 +464,12 @@
     var packingTimer = null;
     var remaksManuallyEdited = false;
     var currentSjGroups = [];
-    var deferredInstallPrompt = null;
-    var hasLoadedAnyData = false;
+    var uploadingDoRowIndex = null;
+    var viewingDoRowIndex = null;
 
     var MONTHS_SHORT_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     var MONTHS_LONG_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-    // ===================== PWA & API LAYER =====================
-    function callGasApi(action, args, method) {
-      args = Array.isArray(args) ? args : [];
-
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        return new Promise(function(resolve, reject) {
-          google.script.run
-            .withSuccessHandler(resolve)
-            .withFailureHandler(reject)[action].apply(null, args);
-        });
-      }
-
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-        return Promise.reject(new Error('Perangkat sedang offline. Sambungkan internet untuk mengakses Google Sheets.'));
-      }
-
-      var useGet = method === 'GET' && args.length === 0;
-      var reqUrl = useGet ? (GAS_API_URL + '?action=' + encodeURIComponent(action)) : GAS_API_URL;
-      var fetchOpts = useGet
-        ? { method: 'GET', redirect: 'follow', cache: 'no-store' }
-        : {
-            method: 'POST',
-            redirect: 'follow',
-            cache: 'no-store',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: action, args: args })
-          };
-
-      return fetch(reqUrl, fetchOpts).then(function(response) {
-        if (!response.ok) {
-          throw new Error('HTTP ' + response.status + ' dari server Google Apps Script.');
-        }
-        return response.text();
-      }).then(function(text) {
-        var parsed;
-        try {
-          parsed = JSON.parse(text);
-        } catch (err) {
-          if (text && (text.indexOf('accounts.google.com') !== -1 || text.indexOf('<!DOCTYPE html') !== -1 || text.indexOf('<html') !== -1)) {
-            throw new Error('Server GAS mengembalikan HTML. Pastikan deployment Web App disetel ke "Who has access: Anyone".');
-          }
-          throw new Error('Respon server GAS tidak valid.');
-        }
-        if (!parsed || parsed.ok !== true) {
-          throw new Error((parsed && parsed.error) ? parsed.error : 'Terjadi kesalahan pada server GAS.');
-        }
-        return parsed.data;
-      });
-    }
-
-    function saveCachedAppData(data) {
-      if (!data) return;
-      try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify(data));
-        localStorage.setItem(CACHE_TS_KEY, new Date().toISOString());
-      } catch (e) {
-        // Abaikan jika kuota localStorage penuh
-      }
-    }
-
-    function loadCachedAppData() {
-      try {
-        var raw = localStorage.getItem(CACHE_KEY);
-        if (!raw) return null;
-        return JSON.parse(raw);
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function getCacheTimeText() {
-      try {
-        var iso = localStorage.getItem(CACHE_TS_KEY);
-        if (!iso) return '';
-        var d = new Date(iso);
-        if (isNaN(d.getTime())) return '';
-        return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-      } catch (e) {
-        return '';
-      }
-    }
-
-    function setSyncState(state, message) {
-      var icon = document.getElementById('refresh-icon');
-      var label = document.getElementById('sync-status-label');
-      var banner = document.getElementById('sync-banner');
-      var bannerText = document.getElementById('sync-banner-text');
-
-      if (icon) {
-        icon.classList.toggle('animate-spin-fast', state === 'syncing');
-      }
-
-      if (state === 'syncing') {
-        if (label) label.innerText = 'Sync...';
-      } else if (state === 'ok') {
-        var ts = getCacheTimeText();
-        if (label) label.innerText = ts ? ('Sync ' + ts) : 'Sync';
-        if (banner) {
-          banner.classList.add('hidden');
-          banner.classList.remove('flex');
-        }
-      } else if (state === 'offline' || state === 'warn') {
-        if (label) label.innerText = state === 'offline' ? 'Offline' : 'Cache';
-        if (banner && bannerText && message) {
-          bannerText.innerText = message;
-          banner.className = 'no-print flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-[11px] sm:text-xs font-medium ' +
-            (state === 'offline'
-              ? 'bg-amber-50 border-amber-200 text-amber-800'
-              : 'bg-red-50 border-red-200 text-red-700');
-        }
-      }
-    }
-
-    function downloadBase64Pdf(base64, fileName) {
-      try {
-        var binaryStr = atob(base64);
-        var len = binaryStr.length;
-        var bytes = new Uint8Array(len);
-        for (var i = 0; i < len; i++) {
-          bytes[i] = binaryStr.charCodeAt(i);
-        }
-        var blob = new Blob([bytes], { type: 'application/pdf' });
-        var url = URL.createObjectURL(blob);
-        var link = document.createElement('a');
-        link.href = url;
-        link.download = fileName || 'dokumen.pdf';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        setTimeout(function() { URL.revokeObjectURL(url); }, 10000);
-      } catch (e) {
-        var fallback = document.createElement('a');
-        fallback.href = 'data:application/pdf;base64,' + base64;
-        fallback.download = fileName || 'dokumen.pdf';
-        document.body.appendChild(fallback);
-        fallback.click();
-        document.body.removeChild(fallback);
-      }
-    }
-
-    function setupPwaInstall() {
-      var installBtn = document.getElementById('pwa-install-btn');
-      var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
-
-      window.addEventListener('beforeinstallprompt', function(e) {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-        if (installBtn && !isStandalone) {
-          installBtn.classList.remove('hidden');
-        }
-      });
-
-      window.addEventListener('appinstalled', function() {
-        deferredInstallPrompt = null;
-        if (installBtn) installBtn.classList.add('hidden');
-      });
-
-      window.addEventListener('online', function() {
-        loadData(true);
-      });
-
-      window.addEventListener('offline', function() {
-        setSyncState('offline', 'Mode offline aktif. Menampilkan data terakhir yang tersimpan di perangkat.');
-      });
-
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', function() {
-          navigator.serviceWorker.register('./sw.js').catch(function() {
-            // Abaikan error registrasi SW pada origin non-HTTPS tertentu
-          });
-        });
-      }
-    }
-
-    function promptInstallPwa() {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      deferredInstallPrompt.userChoice.then(function() {
-        deferredInstallPrompt = null;
-        var installBtn = document.getElementById('pwa-install-btn');
-        if (installBtn) installBtn.classList.add('hidden');
-      });
-    }
-
-    // ===================== HELPERS & UI LOGIC =====================
     function escapeHtml(str) {
       var s = String(str === null || str === undefined ? '' : str);
       return s
@@ -712,60 +511,19 @@
       return day + ' ' + MONTHS_LONG_EN[monthIdx] + ' ' + year;
     }
 
-    function applyLoadedData(res) {
-      appData = res || appData;
-      hasLoadedAnyData = true;
-      applyLogoFromAppData();
-      populateDropdowns();
-      document.getElementById('loading').classList.add('hidden');
-      render();
-    }
-
-    function loadData(isManualRefresh) {
-      var loadingEl = document.getElementById('loading');
-      var loadingText = document.getElementById('loading-text');
-      var retryBtn = document.getElementById('loading-retry-btn');
-
-      if (!hasLoadedAnyData) {
-        var cached = loadCachedAppData();
-        if (cached) {
-          applyLoadedData(cached);
-        } else {
-          if (loadingEl) loadingEl.classList.remove('hidden');
-          if (loadingText) loadingText.innerText = 'Memuat data dari Google Sheets...';
-          if (retryBtn) retryBtn.classList.add('hidden');
-        }
-      }
-
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-        if (hasLoadedAnyData) {
-          setSyncState('offline', 'Mode offline aktif. Menampilkan data terakhir yang tersimpan di perangkat.');
-        } else {
-          if (loadingText) loadingText.innerText = 'Perangkat sedang offline dan belum ada data cache tersimpan.';
-          if (retryBtn) retryBtn.classList.remove('hidden');
-        }
-        return;
-      }
-
-      setSyncState('syncing');
-
-      callGasApi('getInitialData', [], 'GET')
-        .then(function(res) {
-          saveCachedAppData(res);
-          applyLoadedData(res);
-          setSyncState('ok');
+    function loadData() {
+      google.script.run
+        .withSuccessHandler(function(res) {
+          appData = res || appData;
+          applyLogoFromAppData();
+          populateDropdowns();
+          document.getElementById('loading').classList.add('hidden');
+          render();
         })
-        .catch(function(err) {
-          var errMsg = err && err.message ? err.message : String(err);
-          if (hasLoadedAnyData) {
-            setSyncState('warn', 'Gagal sinkronisasi (' + errMsg + '). Menampilkan data cache terakhir.');
-          } else {
-            setSyncState('warn');
-            if (loadingEl) loadingEl.classList.remove('hidden');
-            if (loadingText) loadingText.innerText = 'Gagal memuat data: ' + errMsg;
-            if (retryBtn) retryBtn.classList.remove('hidden');
-          }
-        });
+        .withFailureHandler(function(err) {
+          document.getElementById('loading').innerText = 'Gagal memuat data: ' + (err && err.message ? err.message : err);
+        })
+        .getInitialData();
     }
 
     function populateDropdowns() {
@@ -1116,8 +874,11 @@
 
       if (activeTab === 'shipments') {
         var filtered = (appData.shipments || []).filter(function(s) {
+          var rowHasDo = isValidDoPhoto(s.doPhotoUrl);
           if (custFilter !== 'ALL' && s.customer !== custFilter) return false;
-          if (statusFilter !== 'ALL' && s.status !== statusFilter) return false;
+          if (statusFilter === 'DO_ADA' && !rowHasDo) return false;
+          if (statusFilter === 'DO_BELUM' && rowHasDo) return false;
+          if (statusFilter !== 'ALL' && statusFilter !== 'DO_ADA' && statusFilter !== 'DO_BELUM' && s.status !== statusFilter) return false;
           if (!q) return true;
           return (
             String(s.po || '').toLowerCase().indexOf(q) !== -1 ||
@@ -1129,6 +890,8 @@
         });
 
         var totalQty = 0;
+        var totalDoAda = 0;
+        var totalDoBelum = 0;
         filtered.forEach(function(s) {
           if (typeof s.qty === 'number' && !isNaN(s.qty)) totalQty += s.qty;
           var isTerkirim = s.status === 'Terkirim';
@@ -1136,52 +899,97 @@
           var priceText = formatUnitPrice(s);
           var packingInline = s.packing ? String(s.packing).split(String.fromCharCode(10)).join(' / ') : '';
 
-          var metaParts = [];
-          if (s.supplier) metaParts.push('<span>Suplyer: <strong class="text-zinc-800">' + escapeHtml(s.supplier) + '</strong></span>');
-          if (s.expectedShipDateDisplay) metaParts.push('<span>Exp. Ship: <strong class="text-zinc-800">' + escapeHtml(s.expectedShipDateDisplay) + '</strong></span>');
-          if (priceText) metaParts.push('<span>Unit Price: <strong class="text-zinc-800">' + escapeHtml(priceText) + '</strong></span>');
-
-          var metaHtml = metaParts.length > 0
-            ? '<div class="flex flex-wrap gap-x-3 gap-y-0.5 mt-1 text-[10px] sm:text-[11px] text-zinc-600">' + metaParts.join('') + '</div>'
+          var supHtml = s.supplier
+            ? '<span>Suplyer: <strong class="text-zinc-800">' + escapeHtml(s.supplier) + '</strong></span>'
+            : '<span></span>';
+          var expShipHtml = s.expectedShipDateDisplay
+            ? '<span class="text-red-600 font-medium shrink-0 ml-auto text-right">Exp. Ship: <strong class="text-red-600 font-bold">' + escapeHtml(s.expectedShipDateDisplay) + '</strong></span>'
+            : '';
+          var row1MetaHtml = (s.supplier || expShipHtml)
+            ? '<div class="flex items-start justify-between gap-2 mt-1 text-[10px] sm:text-[11px] text-zinc-600">' +
+                supHtml +
+                expShipHtml +
+              '</div>'
             : '';
 
-          var packingHtml = packingInline
-            ? '<p class="text-[10px] sm:text-[11px] text-[#27727B] font-medium mt-1">Packing: ' + escapeHtml(packingInline) + '</p>'
+          var priceHtml = priceText
+            ? '<span>Unit Price: <strong class="text-zinc-800">' + escapeHtml(priceText) + '</strong></span>'
+            : '<span></span>';
+          var packingRightHtml = packingInline
+            ? '<span class="text-[#27727B] font-medium shrink-0 ml-auto text-right">Packing: <strong>' + escapeHtml(packingInline) + '</strong></span>'
+            : '';
+          var row2MetaHtml = (priceText || packingRightHtml)
+            ? '<div class="flex items-start justify-between gap-2 mt-0.5 text-[10px] sm:text-[11px] text-zinc-600">' +
+                priceHtml +
+                packingRightHtml +
+              '</div>'
             : '';
 
-          var btnProsesCls = !isTerkirim ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-zinc-600 border-zinc-200';
-          var btnTerkirimCls = isTerkirim ? 'bg-green-600 text-white border-green-600' : 'bg-white text-zinc-600 border-zinc-200';
+          var metaHtml = row1MetaHtml + row2MetaHtml;
+          var packingHtml = '';
+
+          var nextStatus = isTerkirim ? 'On Proses' : 'Terkirim';
+          var sliderTrackCls = isTerkirim ? 'bg-green-600' : 'bg-amber-500';
+          var sliderKnobCls = isTerkirim ? 'translate-x-4' : 'translate-x-0.5';
+
+          var hasDo = isValidDoPhoto(s.doPhotoUrl);
+          if (hasDo) totalDoAda++; else totalDoBelum++;
+          var doStatusBadge = hasDo
+            ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">DO Ada</span>'
+            : '<span class="px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-medium bg-zinc-100 text-zinc-500">Belum DO</span>';
+          var doButtonHtml = hasDo
+            ? '<button id="do-btn-' + s.rowIndex + '" onclick="viewDoPhoto(' + s.rowIndex + ')" class="inline-flex items-center justify-center gap-1 text-[10px] sm:text-[11px] px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold hover:bg-emerald-100 transition whitespace-nowrap">' +
+                '<svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>' +
+                '<span>Lihat DO</span>' +
+              '</button>'
+            : '<button id="do-btn-' + s.rowIndex + '" onclick="triggerUploadDo(' + s.rowIndex + ')" class="inline-flex items-center justify-center gap-1 text-[10px] sm:text-[11px] px-2 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 font-semibold hover:bg-sky-100 transition whitespace-nowrap">' +
+                '<svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>' +
+                '<span>Upload DO</span>' +
+              '</button>';
+
+          var cardThemeCls = isTerkirim
+            ? 'bg-emerald-50/70 border-emerald-200'
+            : 'bg-amber-50/75 border-amber-200';
+          var cardDividerCls = isTerkirim ? 'border-emerald-200/80' : 'border-amber-200/80';
 
           cards.push(
-            '<div class="bg-white border border-zinc-200 rounded-2xl p-3 sm:p-4 shadow-xs flex flex-col justify-between gap-2">' +
+            '<div class="' + cardThemeCls + ' border rounded-2xl p-3 sm:p-4 shadow-xs flex flex-col justify-between gap-2 transition-colors">' +
               '<div>' +
-                '<div class="flex items-center justify-between gap-1.5 mb-1.5 sm:mb-2">' +
-                  '<div class="flex flex-wrap gap-1 sm:gap-1.5">' +
-                    '<span class="px-2 py-0.5 rounded-lg text-[10px] sm:text-xs font-bold bg-red-100 text-[#C1232B]">' + escapeHtml(s.sj || 'Tanpa SJ') + '</span>' +
-                    '<span class="px-2 py-0.5 rounded-lg text-[10px] sm:text-xs font-medium bg-zinc-100 text-zinc-600">' + escapeHtml(s.dateDisplay || '-') + '</span>' +
+                '<div class="flex items-start justify-between gap-2 mb-1">' +
+                  '<h3 class="text-xs sm:text-sm font-bold text-zinc-900 leading-snug">' + escapeHtml(s.customer || 'Pelanggan Kosong') + '</h3>' +
+                  '<div class="flex items-center gap-1 shrink-0">' +
+                    doStatusBadge +
+                    '<span class="px-2 py-0.5 rounded-lg text-[10px] sm:text-[11px] font-bold ' + badgeCls + '">' + escapeHtml(s.status) + '</span>' +
                   '</div>' +
-                  '<span class="px-2 py-0.5 rounded-lg text-[10px] sm:text-[11px] font-bold ' + badgeCls + '">' + escapeHtml(s.status) + '</span>' +
                 '</div>' +
-                '<h3 class="text-xs sm:text-sm font-bold text-zinc-900 leading-snug">' + escapeHtml(s.customer || 'Pelanggan Kosong') + '</h3>' +
+                '<div class="flex flex-wrap items-center gap-1 sm:gap-1.5 mb-1.5 sm:mb-2">' +
+                  '<span class="px-2 py-0.5 rounded-lg text-[10px] sm:text-xs font-bold bg-red-100 text-[#C1232B]">' + escapeHtml(s.po || 'Tanpa PO') + '</span>' +
+                  '<span class="px-2 py-0.5 rounded-lg text-[10px] sm:text-xs font-medium bg-zinc-100 text-zinc-600">' + escapeHtml(s.dateDisplay || '-') + '</span>' +
+                '</div>' +
                 '<p class="text-[11px] sm:text-xs text-zinc-500 mt-0.5 sm:mt-1 leading-snug">' + escapeHtml(s.item || '-') + '</p>' +
                 metaHtml +
                 packingHtml +
               '</div>' +
-              '<div class="pt-2 border-t border-zinc-100 space-y-1.5 sm:space-y-2">' +
-                '<div class="flex items-center justify-between text-[11px] sm:text-xs">' +
-                  '<span class="text-zinc-500">PO: <strong class="text-zinc-800">' + escapeHtml(s.po || '-') + '</strong></span>' +
-                  '<span class="px-2 py-0.5 rounded-md font-bold bg-teal-50 text-[#27727B]">' + escapeHtml(s.qtyDisplay) + '</span>' +
-                '</div>' +
-                '<div class="flex items-center justify-between gap-1 pt-0.5 sm:pt-1">' +
-                  '<div class="flex items-center gap-1">' +
-                    '<button onclick="requestStatusChange(' + s.rowIndex + ', \'On Proses\')" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold border transition ' + btnProsesCls + '">On Proses</button>' +
-                    '<button onclick="requestStatusChange(' + s.rowIndex + ', \'Terkirim\')" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold border transition ' + btnTerkirimCls + '">Terkirim</button>' +
+              '<div class="pt-2 border-t ' + cardDividerCls + ' space-y-1.5 sm:space-y-2">' +
+                '<div class="flex items-center justify-between gap-2 text-[11px] sm:text-xs">' +
+                  '<span class="text-zinc-500 truncate">SJ: <strong class="text-zinc-800">' + escapeHtml(s.sj || '-') + '</strong></span>' +
+                  '<div class="flex items-center gap-2 shrink-0">' +
+                    '<span class="px-2 py-0.5 rounded-md font-bold bg-teal-50 text-[#27727B]">' + escapeHtml(s.qtyDisplay) + '</span>' +
+                    '<button type="button" role="switch" aria-checked="' + isTerkirim + '" onclick="requestStatusChange(' + s.rowIndex + ', \'' + nextStatus + '\')" title="Klik untuk ubah status ke ' + nextStatus + '" class="inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-full bg-white/90 border border-zinc-200/80 shadow-2xs hover:bg-white transition cursor-pointer">' +
+                      '<span class="relative inline-flex items-center w-8 h-4 rounded-full transition-colors duration-200 ' + sliderTrackCls + '">' +
+                        '<span class="inline-block w-3 h-3 bg-white rounded-full shadow-xs transform transition-transform duration-200 ' + sliderKnobCls + '"></span>' +
+                      '</span>' +
+                      '<span class="text-[10px] sm:text-[11px] font-bold ' + (isTerkirim ? 'text-green-700' : 'text-amber-700') + '">' + escapeHtml(s.status) + '</span>' +
+                    '</button>' +
                   '</div>' +
-                  '<div class="flex items-center gap-1 flex-wrap justify-end">' +
-                    '<button id="po-pdf-btn-' + s.rowIndex + '" onclick="exportPurchaseOrderPdf(' + s.rowIndex + ')" class="text-[10px] sm:text-[11px] px-2 py-0.5 sm:py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200/70 font-semibold hover:bg-amber-100 transition">PDF</button>' +
-                    '<button onclick="openSuratJalanForRow(' + s.rowIndex + ')" class="text-[10px] sm:text-[11px] px-2 py-0.5 sm:py-1 rounded-lg bg-teal-50 text-[#27727B] font-semibold">SJ</button>' +
-                    '<button onclick="editShipment(' + s.rowIndex + ')" class="text-[10px] sm:text-[11px] px-2 py-0.5 sm:py-1 rounded-lg bg-zinc-100 text-zinc-700 font-medium">Edit</button>' +
-                    '<button onclick="removeItem(' + s.rowIndex + ')" class="text-[10px] sm:text-[11px] px-2 py-0.5 sm:py-1 rounded-lg bg-red-50 text-red-700 font-medium">Hapus</button>' +
+                '</div>' +
+                '<div class="flex items-center justify-between gap-1.5 pt-0.5">' +
+                  doButtonHtml +
+                  '<div class="grid grid-cols-4 gap-1 flex-1">' +
+                    '<button id="po-pdf-btn-' + s.rowIndex + '" onclick="exportPurchaseOrderPdf(' + s.rowIndex + ')" class="w-full text-center text-[10px] sm:text-[11px] px-1.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200/70 font-semibold hover:bg-amber-100 transition">PDF</button>' +
+                    '<button onclick="openSuratJalanForRow(' + s.rowIndex + ')" class="w-full text-center text-[10px] sm:text-[11px] px-1.5 py-1 rounded-lg bg-teal-50 text-[#27727B] border border-teal-200/60 font-semibold hover:bg-teal-100 transition">SJ</button>' +
+                    '<button onclick="editShipment(' + s.rowIndex + ')" class="w-full text-center text-[10px] sm:text-[11px] px-1.5 py-1 rounded-lg bg-zinc-100 text-zinc-700 border border-zinc-200/70 font-medium hover:bg-zinc-200/70 transition">Edit</button>' +
+                    '<button onclick="removeItem(' + s.rowIndex + ')" class="w-full text-center text-[10px] sm:text-[11px] px-1.5 py-1 rounded-lg bg-red-50 text-red-700 border border-red-200/60 font-medium hover:bg-red-100 transition">Hapus</button>' +
                   '</div>' +
                 '</div>' +
               '</div>' +
@@ -1189,10 +997,10 @@
           );
         });
 
-        listEl.innerHTML = cards.length > 0
-          ? cards.join('')
-          : '<div class="col-span-full text-center py-10 text-xs sm:text-sm text-zinc-500 bg-white border border-zinc-200 rounded-2xl">Tidak ada data PO yang sesuai filter.</div>';
+        listEl.innerHTML = cards.join('');
         document.getElementById('total-count').innerText = filtered.length + ' PO';
+        document.getElementById('total-do-ada').innerText = totalDoAda + ' PO';
+        document.getElementById('total-do-belum').innerText = totalDoBelum + ' PO';
         document.getElementById('total-qty').innerText = totalQty.toLocaleString('id-ID') + ' Pcs';
       } else {
         var filteredCust = (appData.customers || []).filter(function(c) {
@@ -1239,10 +1047,215 @@
           );
         });
 
-        listEl.innerHTML = cards.length > 0
-          ? cards.join('')
-          : '<div class="col-span-full text-center py-10 text-xs sm:text-sm text-zinc-500 bg-white border border-zinc-200 rounded-2xl">Tidak ada data pelanggan yang sesuai pencarian.</div>';
+        listEl.innerHTML = cards.join('');
       }
+    }
+
+    function isValidDoPhoto(url) {
+      var str = String(url || '').trim();
+      if (!str) return false;
+      if (/^https?:\/\//i.test(str)) return true;
+      if (str.indexOf('data:image/') === 0) return true;
+      if (/^[a-zA-Z0-9_-]{25,}$/.test(str)) return true;
+      return false;
+    }
+
+    function triggerUploadDo(rowIndex) {
+      uploadingDoRowIndex = rowIndex;
+      var input = document.getElementById('do-file-input');
+      input.value = '';
+      input.click();
+    }
+
+    function compressImageFile(file, maxDim, quality, callback) {
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        var img = new Image();
+        img.onload = function() {
+          var w = img.width;
+          var h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          var canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          var dataUrl = canvas.toDataURL('image/jpeg', quality);
+          var parts = dataUrl.split(',');
+          var base64 = parts[1] || '';
+          callback(null, {
+            base64: base64,
+            mimeType: 'image/jpeg',
+            dataUrl: dataUrl
+          });
+        };
+        img.onerror = function() {
+          callback(new Error('File bukan gambar yang valid.'));
+        };
+        img.src = e.target.result;
+      };
+      reader.onerror = function() {
+        callback(new Error('Gagal membaca file gambar.'));
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleDoFileSelected(event) {
+      var file = event.target.files && event.target.files[0];
+      if (!file || !uploadingDoRowIndex) return;
+
+      var rowIndex = uploadingDoRowIndex;
+      var s = (appData.shipments || []).find(function(x) { return x.rowIndex === rowIndex; });
+      if (!s) return;
+
+      var btn = document.getElementById('do-btn-' + rowIndex);
+      var origHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>Mengunggah...</span>';
+      }
+
+      compressImageFile(file, 1600, 0.82, function(err, compressed) {
+        if (err) {
+          alert(err.message);
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = origHtml;
+          }
+          return;
+        }
+
+        var payload = {
+          rowIndex: rowIndex,
+          po: s.po || '',
+          sj: s.sj || '',
+          customer: s.customer || '',
+          fileName: file.name || ('DO_' + (s.sj || s.po || rowIndex) + '.jpg'),
+          mimeType: compressed.mimeType,
+          base64: compressed.base64
+        };
+
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res && res.appData) {
+              appData = res.appData;
+            } else if (res && res.doPhotoUrl) {
+              s.doPhotoUrl = res.doPhotoUrl;
+            }
+            render();
+            if (viewingDoRowIndex === rowIndex) {
+              viewDoPhoto(rowIndex);
+            }
+          })
+          .withFailureHandler(function(uploadErr) {
+            alert('Gagal mengunggah foto DO: ' + (uploadErr && uploadErr.message ? uploadErr.message : uploadErr));
+            if (btn) {
+              btn.disabled = false;
+              btn.innerHTML = origHtml;
+            }
+          })
+          .uploadDeliveryOrderPhoto(payload);
+      });
+    }
+
+    function viewDoPhoto(rowIndex) {
+      var s = (appData.shipments || []).find(function(x) { return x.rowIndex === rowIndex; });
+      if (!s || !s.doPhotoUrl) return;
+
+      viewingDoRowIndex = rowIndex;
+      var modal = document.getElementById('do-preview-modal');
+      var titleEl = document.getElementById('do-modal-title');
+      var subEl = document.getElementById('do-modal-subtitle');
+      var loadingEl = document.getElementById('do-image-loading');
+      var imgEl = document.getElementById('do-preview-img');
+      var linkEl = document.getElementById('do-open-drive-link');
+
+      titleEl.innerText = 'Foto Delivery Order (DO)';
+      subEl.innerText = [s.sj ? 'SJ: ' + s.sj : '', s.po ? 'PO: ' + s.po : '', s.customer || ''].filter(Boolean).join(' • ');
+
+      imgEl.classList.add('hidden');
+      imgEl.src = '';
+      loadingEl.classList.remove('hidden');
+      loadingEl.innerText = 'Memuat foto Delivery Order...';
+
+      if (/^https?:\/\//i.test(s.doPhotoUrl)) {
+        linkEl.href = s.doPhotoUrl;
+        linkEl.classList.remove('hidden');
+      } else {
+        linkEl.classList.add('hidden');
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      if (s.doPhotoUrl.indexOf('data:image/') === 0) {
+        loadingEl.classList.add('hidden');
+        imgEl.src = s.doPhotoUrl;
+        imgEl.classList.remove('hidden');
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (viewingDoRowIndex !== rowIndex) return;
+          if (res && res.dataUrl) {
+            loadingEl.classList.add('hidden');
+            imgEl.src = res.dataUrl;
+            imgEl.classList.remove('hidden');
+          } else {
+            loadingEl.innerText = 'Gambar tidak dapat ditampilkan langsung. Silakan klik "Buka Tab Baru".';
+          }
+        })
+        .withFailureHandler(function(err) {
+          if (viewingDoRowIndex !== rowIndex) return;
+          loadingEl.innerText = 'Gagal memuat pratinjau: ' + (err && err.message ? err.message : err);
+        })
+        .getDeliveryOrderPhotoData(s.doPhotoUrl);
+    }
+
+    function closeDoModal() {
+      viewingDoRowIndex = null;
+      var modal = document.getElementById('do-preview-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function replaceDoFromModal() {
+      if (!viewingDoRowIndex) return;
+      triggerUploadDo(viewingDoRowIndex);
+    }
+
+    function deleteDoFromModal() {
+      if (!viewingDoRowIndex) return;
+      if (!confirm('Hapus foto Delivery Order (DO) dari data PO ini?')) return;
+
+      var rowIndex = viewingDoRowIndex;
+      var delBtn = document.getElementById('do-delete-btn');
+      delBtn.disabled = true;
+      delBtn.innerText = 'Menghapus...';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          delBtn.disabled = false;
+          delBtn.innerText = 'Hapus Foto';
+          appData = res || appData;
+          closeDoModal();
+          render();
+        })
+        .withFailureHandler(function(err) {
+          delBtn.disabled = false;
+          delBtn.innerText = 'Hapus Foto';
+          alert('Gagal menghapus foto DO: ' + (err && err.message ? err.message : err));
+        })
+        .deleteDeliveryOrderPhoto(rowIndex);
     }
 
     function exportPurchaseOrderPdf(rowIndex) {
@@ -1288,21 +1301,28 @@
           })
         };
 
-        callGasApi('generatePurchaseOrderPdfA4', [payload])
-          .then(function(res) {
-            downloadBase64Pdf(res.base64, res.fileName);
+        google.script.run
+          .withSuccessHandler(function(res) {
+            var link = document.createElement('a');
+            link.href = 'data:application/pdf;base64,' + res.base64;
+            link.download = res.fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
             if (btn) {
               btn.disabled = false;
               btn.innerText = originalText;
             }
           })
-          .catch(function(err) {
+          .withFailureHandler(function(err) {
             alert('Gagal mengekspor PDF PO: ' + (err && err.message ? err.message : err));
             if (btn) {
               btn.disabled = false;
               btn.innerText = originalText;
             }
-          });
+          })
+          .generatePurchaseOrderPdfA4(payload);
       } catch (err) {
         alert('Error saat menyiapkan PDF PO: ' + (err && err.message ? err.message : err));
         if (btn) {
@@ -1482,7 +1502,7 @@
       renderSuratJalanFromPo();
       var statusEl = document.getElementById('packing-save-status');
       statusEl.innerText = 'Menyimpan packing ke Database...';
-      statusEl.className = 'text-[10px] sm:text-[11px] text-amber-600 min-h-[14px]';
+      statusEl.className = 'text-[10px] sm:text-[11px] text-amber-600 h-3.5';
 
       clearTimeout(packingTimer);
       packingTimer = setTimeout(function() {
@@ -1492,19 +1512,19 @@
         var p2 = document.getElementById('sj-packing2').value;
         if (!noPo) return;
 
-        callGasApi('savePackingByPo', [noPo, noSj, p1, p2])
-          .then(function(res) {
+        google.script.run
+          .withSuccessHandler(function(res) {
             (appData.shipments || []).forEach(function(s) {
               if (matchesPoAndSj(s, noPo, noSj)) s.packing = res.packing;
             });
-            saveCachedAppData(appData);
             statusEl.innerText = 'Packing otomatis tersimpan ke sheet Database.';
-            statusEl.className = 'text-[10px] sm:text-[11px] text-green-700 font-medium min-h-[14px]';
+            statusEl.className = 'text-[10px] sm:text-[11px] text-green-700 font-medium h-3.5';
           })
-          .catch(function(err) {
+          .withFailureHandler(function(err) {
             statusEl.innerText = 'Gagal menyimpan packing: ' + (err && err.message ? err.message : err);
-            statusEl.className = 'text-[10px] sm:text-[11px] text-red-600 min-h-[14px]';
-          });
+            statusEl.className = 'text-[10px] sm:text-[11px] text-red-600 h-3.5';
+          })
+          .savePackingByPo(noPo, noSj, p1, p2);
       }, 650);
     }
 
@@ -1619,7 +1639,7 @@
       btn.disabled = true;
       btn.innerHTML = '<span>Membuat PDF...</span>';
       statusEl.innerText = 'Menyiapkan dokumen PDF A5...';
-      statusEl.className = 'text-[10px] sm:text-[11px] text-amber-600 min-h-[14px]';
+      statusEl.className = 'text-[10px] sm:text-[11px] text-amber-600 h-3.5';
 
       try {
         var selectedSj = document.getElementById('sj-no-select').value;
@@ -1680,27 +1700,34 @@
           }
         };
 
-        callGasApi('generateSuratJalanPdfA5', [payload])
-          .then(function(res) {
-            downloadBase64Pdf(res.base64, res.fileName);
+        google.script.run
+          .withSuccessHandler(function(res) {
+            var link = document.createElement('a');
+            link.href = 'data:application/pdf;base64,' + res.base64;
+            link.download = res.fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
             btn.disabled = false;
             btn.innerHTML = originalHtml;
             statusEl.innerText = 'PDF A5 berhasil diunduh: ' + res.fileName;
-            statusEl.className = 'text-[10px] sm:text-[11px] text-green-700 font-medium min-h-[14px]';
+            statusEl.className = 'text-[10px] sm:text-[11px] text-green-700 font-medium h-3.5';
           })
-          .catch(function(err) {
+          .withFailureHandler(function(err) {
             alert('Gagal mengekspor PDF: ' + (err && err.message ? err.message : err));
             btn.disabled = false;
             btn.innerHTML = originalHtml;
             statusEl.innerText = 'Gagal mengekspor PDF: ' + (err && err.message ? err.message : err);
-            statusEl.className = 'text-[10px] sm:text-[11px] text-red-600 min-h-[14px]';
-          });
+            statusEl.className = 'text-[10px] sm:text-[11px] text-red-600 h-3.5';
+          })
+          .generateSuratJalanPdfA5(payload);
       } catch (err) {
         alert('Error saat menyiapkan PDF Surat Jalan: ' + (err && err.message ? err.message : err));
         btn.disabled = false;
         btn.innerHTML = originalHtml;
         statusEl.innerText = 'Error: ' + (err && err.message ? err.message : err);
-        statusEl.className = 'text-[10px] sm:text-[11px] text-red-600 min-h-[14px]';
+        statusEl.className = 'text-[10px] sm:text-[11px] text-red-600 h-3.5';
       }
     }
 
@@ -1719,8 +1746,8 @@
       var packing1 = document.getElementById('sj-packing1').value;
       var packing2 = document.getElementById('sj-packing2').value;
 
-      callGasApi('updateSuratJalanSelection', [noPo, noSj, courier, licence, packing1, packing2, shipDate])
-        .then(function(updatedSj) {
+      google.script.run
+        .withSuccessHandler(function(updatedSj) {
           appData.suratJalan = updatedSj;
           var combined = [packing1, packing2].map(function(v) { return v.trim(); }).filter(Boolean).join(String.fromCharCode(10));
           var formattedDateDisp = shipDate ? formatSjDateDisplay(shipDate) : '';
@@ -1735,18 +1762,18 @@
               s.licenceNo = licence.trim();
             }
           });
-          saveCachedAppData(appData);
           btn.disabled = false;
           btn.innerText = 'Simpan ke Sheet';
           document.getElementById('packing-save-status').innerText = 'Semua perubahan tersimpan ke sheet Database & Surat Jalan.';
-          document.getElementById('packing-save-status').className = 'text-[10px] sm:text-[11px] text-green-700 font-medium min-h-[14px]';
+          document.getElementById('packing-save-status').className = 'text-[10px] sm:text-[11px] text-green-700 font-medium h-3.5';
           renderSuratJalanFromPo();
         })
-        .catch(function(err) {
+        .withFailureHandler(function(err) {
           alert('Gagal menyimpan data: ' + (err && err.message ? err.message : err));
           btn.disabled = false;
           btn.innerText = 'Simpan ke Sheet';
-        });
+        })
+        .updateSuratJalanSelection(noPo, noSj, courier, licence, packing1, packing2, shipDate);
     }
 
     function requestStatusChange(rowIndex, newStatus) {
@@ -1779,27 +1806,21 @@
       closeStatusConfirm();
 
       var item = (appData.shipments || []).find(function(x) { return x.rowIndex === rowIndex; });
-      var prevStatus = item ? item.status : null;
       if (item) {
         item.status = newStatus;
         render();
       }
 
-      callGasApi('updateStatusPO', [rowIndex, newStatus])
-        .then(function(res) {
+      google.script.run
+        .withSuccessHandler(function(res) {
           appData = res || appData;
-          saveCachedAppData(appData);
-          setSyncState('ok');
           render();
         })
-        .catch(function(err) {
-          if (item && prevStatus !== null) {
-            item.status = prevStatus;
-            render();
-          }
+        .withFailureHandler(function(err) {
           alert('Gagal memperbarui status: ' + (err && err.message ? err.message : err));
           loadData();
-        });
+        })
+        .updateStatusPO(rowIndex, newStatus);
     }
 
     function openModal() {
@@ -1829,7 +1850,7 @@
         try {
           el.showPicker();
         } catch (err) {
-          // Abaikan jika browser membatasi showPicker
+          // Abaikan jika browser membatasi showPicker pada iframe cross-origin
         }
       }
     }
@@ -1900,8 +1921,6 @@
 
       var onDone = function(res) {
         appData = res || appData;
-        saveCachedAppData(appData);
-        setSyncState('ok');
         populateDropdowns();
         saveBtn.disabled = false;
         saveBtn.innerText = 'Simpan';
@@ -1933,7 +1952,7 @@
           endMark: document.getElementById('f-emark').value,
           remaks: document.getElementById('f-remaks').value
         };
-        callGasApi('saveShipment', [payload]).then(onDone).catch(onErr);
+        google.script.run.withSuccessHandler(onDone).withFailureHandler(onErr).saveShipment(payload);
       } else {
         var custPayload = {
           rowIndex: editingRowIndex,
@@ -1944,27 +1963,22 @@
           address: document.getElementById('c-address').value,
           cp: document.getElementById('c-cp').value
         };
-        callGasApi('saveCustomer', [custPayload]).then(onDone).catch(onErr);
+        google.script.run.withSuccessHandler(onDone).withFailureHandler(onErr).saveCustomer(custPayload);
       }
     }
 
     function removeItem(rowIndex) {
       if (!confirm('Yakin ingin menghapus data ini?')) return;
       var fn = activeTab === 'shipments' ? 'deleteShipment' : 'deleteCustomer';
-      callGasApi(fn, [rowIndex])
-        .then(function(res) {
+      google.script.run
+        .withSuccessHandler(function(res) {
           appData = res || appData;
-          saveCachedAppData(appData);
-          setSyncState('ok');
           populateDropdowns();
           render();
         })
-        .catch(function(err) {
-          alert('Gagal menghapus data: ' + (err && err.message ? err.message : err));
-        });
+        [fn](rowIndex);
     }
 
-    setupPwaInstall();
     loadData();
   </script>
 </body>
