@@ -1,40 +1,21 @@
-# Sakira Supply PWA
+# PWA Database Surat Jalan & PO — CV. Sakira Supply Solution
 
-Progressive Web App (PWA) untuk **Database Surat Jalan & Purchase Order** milik **CV. Sakira Supply Solution**, terhubung langsung dengan backend Google Apps Script & Google Sheets.
+Aplikasi Progressive Web App (PWA) yang terhubung langsung ke endpoint deploy Google Apps Script:
+`https://script.google.com/macros/s/AKfycbwyz_JLhd2w1d_7HcAPZgPIyy1Dlq9-SB2J3lMVn_aZg5ZBoOPZ2T2VKD1ffs045Kqj/exec`
 
-## Fitur Utama
+## Struktur File Repository
+- `index.html` — Antarmuka aplikasi lengkap beserta *bridge* `fetch()` otomatis ke Web App Google Apps Script.
+- `manifest.json` — Konfigurasi instalasi PWA (ikon aplikasi, nama, warna tema, mode *standalone*).
+- `sw.js` — Service Worker dengan strategi **Network-First** agar setiap perubahan data maupun pembaruan deploy langsung otomatis aktif tanpa tertahan cache lama.
+- `icons/` — Ikon aplikasi ukuran 180x180 (iOS), 192x192, dan 512x512 (Android/Desktop).
 
-- **Daftar PO**: Pencarian, filter status (`On Proses` / `Terkirim`), filter pelanggan, tambah/edit/hapus PO, ubah status cepat dengan konfirmasi, dan **Export PDF PO (A4)**.
-- **Surat Jalan (Delivery Note)**: Pilih No PO & No Surat Jalan, quick pills multi-SJ, auto-save packing (`G19`/`G20`), simpan perubahan ke sheet `Database` & `Surat Jalan`, **Export PDF A5 Landscape**, dan cetak langsung (`@media print` A5 landscape).
-- **Pelanggan**: Manajemen daftar pelanggan, tipe customer, supplier, item/produk, alamat, dan kontak.
-- **PWA & Offline Support**:
-  - Dapat di-install di Android, iOS ("Add to Home Screen"), dan Desktop (Chrome/Edge).
-  - Caching app shell melalui Service Worker (`sw.js`) dan cache data terakhir via `localStorage` sehingga tetap cepat dibuka dan bisa dibaca saat offline.
+## Cara Deploy di GitHub Pages
+1. Upload seluruh isi folder ini (`index.html`, `manifest.json`, `sw.js`, dan folder `icons/`) ke root repository GitHub Anda.
+2. Buka **Settings** > **Pages** di repository GitHub.
+3. Pada bagian **Build and deployment**, pilih **Deploy from a branch** (`main` / `/root`), lalu klik **Save**.
+4. Buka URL GitHub Pages Anda di Chrome (Android/Desktop) atau Safari (iOS), lalu pilih **Install App / Tambahkan ke Layar Utama**.
 
-## Endpoint Backend (Google Apps Script)
-
-Endpoint GAS yang terkonfigurasi di `index.html`:
-
-```
-https://script.google.com/macros/s/AKfycbwyz_JLhd2w1d_7HcAPZgPIyy1Dlq9-SB2J3lMVn_aZg5ZBoOPZ2T2VKD1ffs045Kqj/exec
-```
-
-> **Penting:** Pastikan deployment Web App di Google Apps Script disetel ke:
-> - **Execute as:** Me
-> - **Who has access:** Anyone
-
-## Struktur File
-
-- `index.html` — Aplikasi PWA utama (UI Tailwind CSS + client API GAS + cache offline)
-- `manifest.webmanifest` — Web App Manifest PWA
-- `sw.js` — Service Worker untuk offline app shell
-- `icons/` — Ikon PWA (`favicon-32x32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-192.png`, `icon-maskable-512.png`)
-- `gas/Code.gs` — Salinan referensi script backend Google Apps Script
-- `.nojekyll` — Nonaktifkan pemrosesan Jekyll di GitHub Pages
-
-## Deploy ke GitHub Pages
-
-1. Push repository ke GitHub (`safuanleo12/sakira-supply-pwa`, branch `main`).
-2. Buka **Settings → Pages** di repository GitHub.
-3. Pada **Source**, pilih **Deploy from a branch**, branch `main`, folder `/ (root)`, lalu klik **Save**.
-4. Aplikasi dapat diakses di `https://safuanleo12.github.io/sakira-supply-pwa/`.
+## Catatan Penting pada Google Apps Script
+Pastikan pengaturan **Deploy > Manage deployments** pada Google Apps Script Anda menggunakan:
+- **Execute as:** `Me`
+- **Who has access:** `Anyone`

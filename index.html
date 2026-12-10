@@ -2,6 +2,15 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#C1232B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Sakira PO & SJ" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <title>Database Surat Jalan & PO - CV. Sakira Supply Solution</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #F9F9FA; }
@@ -36,6 +45,13 @@
         </h1>
       </div>
       <div class="flex items-center gap-2">
+        <button type="button" onclick="manualSyncData(this)" title="Sinkronkan Data Terbaru dari Google Sheets"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition">
+          <svg class="w-3.5 h-3.5 text-[#27727B]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span class="hidden sm:inline">Sync</span>
+        </button>
         <div class="hidden sm:inline-flex p-1 rounded-xl bg-zinc-100">
           <button id="tab-shipments" onclick="switchTab('shipments')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#C1232B] text-white transition whitespace-nowrap">
             Daftar PO
@@ -455,6 +471,124 @@
     </div>
   </div>
 
+  <script>
+    // =========================================================================
+    // KONFIGURASI URL DEPLOY GOOGLE APPS SCRIPT (OTOMATIS SINKRON)
+    // =========================================================================
+    var GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwyz_JLhd2w1d_7HcAPZgPIyy1Dlq9-SB2J3lMVn_aZg5ZBoOPZ2T2VKD1ffs045Kqj/exec';
+
+    // Polyfill google.script.run agar terhubung langsung ke Web App GAS via Fetch API
+    window.google = window.google || {};
+    window.google.script = window.google.script || {};
+
+    (function() {
+      function createRunner(successHandler, failureHandler) {
+        var handlerObj = {
+          withSuccessHandler: function(fn) {
+            return createRunner(fn, failureHandler);
+          },
+          withFailureHandler: function(fn) {
+            return createRunner(successHandler, fn);
+          }
+        };
+
+        return new Proxy(handlerObj, {
+          get: function(target, prop) {
+            if (prop in target) return target[prop];
+            return function() {
+              var args = Array.prototype.slice.call(arguments);
+              callGasEndpoint(String(prop), args, successHandler, failureHandler);
+            };
+          }
+        });
+      }
+
+      function callGasEndpoint(action, args, onSuccess, onFailure) {
+        // Gunakan GET untuk getInitialData agar lebih cepat & tanpa CORS preflight
+        if (action === 'getInitialData' && (!args || args.length === 0)) {
+          var getUrl = GAS_WEB_APP_URL + '?action=getInitialData&_t=' + Date.now();
+          fetch(getUrl, {
+            method: 'GET',
+            redirect: 'follow'
+          })
+            .then(function(res) {
+              if (!res.ok) throw new Error('HTTP Error ' + res.status);
+              return res.json();
+            })
+            .then(function(json) {
+              if (!json || json.ok === false) {
+                throw new Error((json && json.error) ? json.error : 'Respon server tidak valid');
+              }
+              try {
+                localStorage.setItem('sakira_cached_app_data', JSON.stringify(json.data));
+              } catch (e) {}
+              if (typeof onSuccess === 'function') onSuccess(json.data);
+            })
+            .catch(function(err) {
+              try {
+                var cached = localStorage.getItem('sakira_cached_app_data');
+                if (cached && typeof onSuccess === 'function') {
+                  onSuccess(JSON.parse(cached));
+                  return;
+                }
+              } catch (e) {}
+              if (typeof onFailure === 'function') onFailure(err);
+            });
+          return;
+        }
+
+        // Gunakan POST text/plain (simple request tanpa CORS preflight) untuk semua mutasi & PDF
+        fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify({
+            action: action,
+            args: args || []
+          })
+        })
+          .then(function(res) {
+            if (!res.ok) throw new Error('HTTP Error ' + res.status);
+            return res.json();
+          })
+          .then(function(json) {
+            if (!json || json.ok === false) {
+              throw new Error((json && json.error) ? json.error : 'Gagal memproses permintaan ke server');
+            }
+            if (json.data && json.data.shipments && json.data.customers) {
+              try {
+                localStorage.setItem('sakira_cached_app_data', JSON.stringify(json.data));
+              } catch (e) {}
+            }
+            if (typeof onSuccess === 'function') onSuccess(json.data);
+          })
+          .catch(function(err) {
+            if (typeof onFailure === 'function') onFailure(err);
+          });
+      }
+
+      Object.defineProperty(window.google.script, 'run', {
+        get: function() {
+          return createRunner(null, null);
+        }
+      });
+    })();
+
+    // Registrasi Service Worker untuk PWA & Auto-Update langsung dari jaringan
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+          .then(function(reg) {
+            reg.update();
+          })
+          .catch(function(err) {
+            console.warn('SW registration failed:', err);
+          });
+      });
+    }
+  </script>
   <script>
     var appData = { shipments: [], customers: [], suppliers: [], customerTypes: [], items: [], suratJalan: null, logoDataUri: '' };
     var activeTab = 'shipments';
@@ -1818,7 +1952,39 @@
         })
         .withFailureHandler(function(err) {
           alert('Gagal memperbarui status: ' + (err && err.message ? err.message : err));
-          loadData();
+          function manualSyncData(btn) {
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-60');
+      }
+      google.script.run
+        .withSuccessHandler(function(res) {
+          appData = res || appData;
+          applyLogoFromAppData();
+          populateDropdowns();
+          render();
+          if (btn) {
+            btn.disabled = false;
+            btn.classList.remove('opacity-60');
+          }
+        })
+        .withFailureHandler(function(err) {
+          if (btn) {
+            btn.disabled = false;
+            btn.classList.remove('opacity-60');
+          }
+          alert('Gagal sinkronisasi: ' + (err && err.message ? err.message : err));
+        })
+        .getInitialData();
+    }
+
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'visible') {
+        loadData();
+      }
+    });
+
+    loadData();
         })
         .updateStatusPO(rowIndex, newStatus);
     }
