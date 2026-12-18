@@ -1,13 +1,14 @@
 {
-  "name": "Database Surat Jalan & PO - CV. Sakira Supply Solution",
-  "short_name": "Sakira PO & SJ",
-  "description": "Aplikasi Manajemen PO, Surat Jalan, Pelanggan, dan Delivery Order CV. Sakira Supply Solution",
-  "start_url": "./index.html",
+  "name": "Sakira Supply - Surat Jalan, PO & Piutang",
+  "short_name": "Sakira Supply",
+  "description": "Aplikasi Database Surat Jalan, PO, Pelanggan, dan Piutang CV. Sakira Supply Solution",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#F9F9FA",
+  "orientation": "any",
+  "background_color": "#FFFFFF",
   "theme_color": "#C1232B",
+  "lang": "id",
   "icons": [
     {
       "src": "./icons/icon-192.png",

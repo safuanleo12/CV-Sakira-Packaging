@@ -1,21 +1,23 @@
-# PWA Database Surat Jalan & PO — CV. Sakira Supply Solution
+# Sakira Supply PWA (GitHub Pages)
 
-Aplikasi Progressive Web App (PWA) yang terhubung langsung ke endpoint deploy Google Apps Script:
-`https://script.google.com/macros/s/AKfycbwyz_JLhd2w1d_7HcAPZgPIyy1Dlq9-SB2J3lMVn_aZg5ZBoOPZ2T2VKD1ffs045Kqj/exec`
+Wrapper PWA ringan untuk aplikasi **Database Surat Jalan, PO, Pelanggan & Piutang — CV. Sakira Supply Solution** yang terhubung langsung ke link deployment Google Apps Script Anda.
 
-## Struktur File Repository
-- `index.html` — Antarmuka aplikasi lengkap beserta *bridge* `fetch()` otomatis ke Web App Google Apps Script.
-- `manifest.json` — Konfigurasi instalasi PWA (ikon aplikasi, nama, warna tema, mode *standalone*).
-- `sw.js` — Service Worker dengan strategi **Network-First** agar setiap perubahan data maupun pembaruan deploy langsung otomatis aktif tanpa tertahan cache lama.
-- `icons/` — Ikon aplikasi ukuran 180x180 (iOS), 192x192, dan 512x512 (Android/Desktop).
+## Keunggulan Auto-Update
+- `index.html` memuat langsung link deployment Google Apps Script Anda (`?_v=<timestamp>`) tanpa di-cache oleh Service Worker (`sw.js`).
+- Setiap kali Anda mengubah `Code.gs` atau `Index.html` di Google Apps Script lalu melakukan **Deploy → Manage deployments → Edit → New version → Deploy** (menggunakan deployment ID yang sama), aplikasi PWA di HP & desktop **otomatis menampilkan versi terbaru** tanpa perlu upload ulang ke GitHub.
 
-## Cara Deploy di GitHub Pages
-1. Upload seluruh isi folder ini (`index.html`, `manifest.json`, `sw.js`, dan folder `icons/`) ke root repository GitHub Anda.
-2. Buka **Settings** > **Pages** di repository GitHub.
-3. Pada bagian **Build and deployment**, pilih **Deploy from a branch** (`main` / `/root`), lalu klik **Save**.
-4. Buka URL GitHub Pages Anda di Chrome (Android/Desktop) atau Safari (iOS), lalu pilih **Install App / Tambahkan ke Layar Utama**.
+## Cara Upload ke GitHub Pages
+1. Ekstrak file `sakira-supply-pwa-github.zip`.
+2. Buat repository baru (Public) di GitHub, misalnya `sakira-supply-pwa`.
+3. Upload seluruh isi folder hasil ekstrak (`index.html`, `manifest.json`, `sw.js`, `.nojekyll`, `README.md`, dan folder `icons/`) ke root repository (branch `main`).
+4. Buka menu **Settings → Pages**:
+   - **Source**: `Deploy from a branch`
+   - **Branch**: `main` / `/ (root)` → klik **Save**.
+5. Tunggu 1–2 menit hingga muncul URL GitHub Pages Anda (`https://<username>.github.io/sakira-supply-pwa/`).
+6. Buka URL tersebut di Chrome (Android) atau Safari (iPhone) lalu pilih **Install App / Tambahkan ke Layar Utama**.
 
-## Catatan Penting pada Google Apps Script
-Pastikan pengaturan **Deploy > Manage deployments** pada Google Apps Script Anda menggunakan:
-- **Execute as:** `Me`
-- **Who has access:** `Anyone`
+## Catatan Penting Google Apps Script
+- Pastikan pengaturan Web App deployment Apps Script Anda menggunakan:
+  - **Execute as**: `Me`
+  - **Who has access**: `Anyone` (agar tidak terhambat login Google di dalam iframe PWA).
+- Jika suatu saat Anda membuat **New deployment** (URL `/exec` baru), cukup ganti variabel `GAS_WEBAPP_URL` di `index.html`.

@@ -2,3348 +2,488 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <title>Sakira Supply - Surat Jalan, PO &amp; Piutang</title>
+  <meta name="description" content="Aplikasi Database Surat Jalan, PO, Pelanggan, dan Piutang CV. Sakira Supply Solution" />
+  <meta name="theme-color" content="#C1232B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Sakira Supply" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #F9F9FA; }
-    input, select, textarea { box-sizing: border-box; max-width: 100%; }
-    .date-click-picker { position: relative; cursor: pointer; }
-    .date-click-picker::-webkit-calendar-picker-indicator {
-      position: absolute;
-      inset: 0;
-      width: auto;
-      height: auto;
+    * {
+      box-sizing: border-box;
       margin: 0;
-      color: transparent;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #F9F9FA;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #18181B;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-shell {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      background-color: #FFFFFF;
+    }
+
+    #app-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background-color: #F9F9FA;
+    }
+
+    /* Splash & Loading Overlay */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      background: #FFFFFF;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+
+    #splash-screen.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-logo-wrap {
+      width: 88px;
+      height: 88px;
+      border-radius: 22px;
+      background: #FFFFFF;
+      border: 1px solid #E4E4E7;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .splash-logo-wrap img {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+    }
+
+    .splash-brand {
+      text-align: center;
+    }
+
+    .splash-brand p {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #71717A;
+      font-weight: 600;
+    }
+
+    .splash-brand h1 {
+      font-size: 18px;
+      font-weight: 800;
+      color: #18181B;
+      margin-top: 2px;
+    }
+
+    .splash-brand h1 span {
+      color: #C1232B;
+    }
+
+    .spinner {
+      width: 26px;
+      height: 26px;
+      border: 3px solid #E4E4E7;
+      border-top-color: #C1232B;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .splash-status {
+      font-size: 12px;
+      color: #52525B;
+    }
+
+    .splash-fallback {
+      display: none;
+      margin-top: 8px;
+      text-align: center;
+      max-width: 300px;
+    }
+
+    .splash-fallback.show {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .splash-fallback p {
+      font-size: 11px;
+      color: #71717A;
+      line-height: 1.45;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: #C1232B;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      border: none;
       cursor: pointer;
-      background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2352525b' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'/%3E%3C/svg%3E") no-repeat right 0.65rem center / 1rem 1rem;
     }
-    #photo-editor-canvas {
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 16px;
+      border-radius: 12px;
+      background: #F4F4F5;
+      color: #27272A;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid #E4E4E7;
+      cursor: pointer;
     }
-    @media print {
-      @page { size: A5 landscape; margin: 6mm; }
-      header, nav, #filter-bar, #summary-strip, #piutang-summary-strip, #sj-controls, #add-btn, .no-print { display: none !important; }
-      body { background-color: #FFFFFF !important; padding: 0 !important; }
-      #sj-paper { border: 2px solid #000 !important; box-shadow: none !important; margin: 0 !important; padding: 6mm !important; max-width: 100% !important; }
+
+    /* Offline Overlay */
+    #offline-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 24px;
+      background: #FFFFFF;
+      text-align: center;
+    }
+
+    #offline-screen.show {
+      display: flex;
+    }
+
+    #offline-screen h2 {
+      font-size: 17px;
+      font-weight: 800;
+      color: #18181B;
+    }
+
+    #offline-screen p {
+      font-size: 12px;
+      color: #71717A;
+      max-width: 290px;
+      line-height: 1.5;
+    }
+
+    /* Install PWA Banner */
+    #install-banner {
+      position: fixed;
+      top: calc(10px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 70;
+      width: calc(100% - 24px);
+      max-width: 420px;
+      background: #18181B;
+      color: #FFFFFF;
+      border-radius: 16px;
+      padding: 10px 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    #install-banner.show {
+      display: flex;
+    }
+
+    .install-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .install-left img {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: #FFFFFF;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .install-text {
+      min-width: 0;
+    }
+
+    .install-title {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .install-sub {
+      font-size: 10px;
+      color: #D4D4D8;
+      line-height: 1.3;
+    }
+
+    .install-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .install-btn {
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: none;
+      background: #C1232B;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .install-close {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #E4E4E7;
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
     }
   </style>
 </head>
-<body class="text-zinc-900 min-h-screen pb-24 sm:pb-16">
-  <!-- Header -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-zinc-200 px-3 sm:px-4 py-2.5 sm:py-3">
-    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
-      <div>
-        <p class="text-[9px] sm:text-[10px] font-mono uppercase tracking-widest text-zinc-500">CV. Sakira Supply Solution</p>
-        <h1 class="text-sm sm:text-xl font-bold text-zinc-900 leading-tight">
-          Database <span class="text-[#C1232B]">Surat Jalan</span> &amp; PO
-        </h1>
-      </div>
-      <div class="flex items-center gap-2">
-        <div class="hidden sm:inline-flex p-1 rounded-xl bg-zinc-100">
-          <button id="tab-shipments" onclick="switchTab('shipments')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#C1232B] text-white transition whitespace-nowrap">
-            Daftar PO
-          </button>
-          <button id="tab-suratjalan" onclick="switchTab('suratjalan')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-600 transition whitespace-nowrap">
-            Surat Jalan
-          </button>
-          <button id="tab-customers" onclick="switchTab('customers')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-600 transition whitespace-nowrap">
-            Pelanggan
-          </button>
-          <button id="tab-piutang" onclick="switchTab('piutang')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-600 transition whitespace-nowrap">
-            Piutang
-          </button>
-        </div>
+<body>
+  <!-- Install PWA Prompt -->
+  <div id="install-banner" role="dialog" aria-label="Install Aplikasi">
+    <div class="install-left">
+      <img src="./icons/icon-192.png" alt="Sakira Supply" />
+      <div class="install-text">
+        <div class="install-title">Install Sakira Supply</div>
+        <div id="install-sub" class="install-sub">Buka lebih cepat dari layar utama HP</div>
       </div>
     </div>
-  </header>
-
-  <!-- Main Content -->
-  <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-3 sm:pt-4 space-y-3 sm:space-y-4">
-    <!-- Filter & Search -->
-    <div id="filter-bar" class="flex flex-col sm:flex-row gap-2">
-      <input id="search-input" type="text" oninput="render()" placeholder="Cari PO, Surat Jalan, Pelanggan, Item..."
-        class="flex-1 px-3 py-2 sm:px-3.5 sm:py-2.5 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#C1232B]/30" />
-      <div id="po-filter-group" class="grid grid-cols-2 sm:flex gap-2">
-        <select id="status-filter" onchange="render()"
-          class="px-2.5 py-2 sm:px-3 sm:py-2.5 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white font-medium">
-          <option value="ALL">Semua Status</option>
-          <option value="On Proses">On Proses</option>
-          <option value="Terkirim">Terkirim</option>
-          <option value="DO_ADA">Sudah Ada Foto DO</option>
-          <option value="DO_BELUM">Belum Ada Foto DO</option>
-        </select>
-        <select id="customer-filter" onchange="render()"
-          class="px-2.5 py-2 sm:px-3 sm:py-2.5 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white font-medium">
-          <option value="ALL">Semua Pelanggan</option>
-        </select>
-      </div>
-      <div id="piutang-filter-group" class="hidden">
-        <select id="piutang-photo-filter" onchange="render()"
-          class="px-2.5 py-2 sm:px-3 sm:py-2.5 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white font-medium">
-          <option value="ALL">Semua Dokumen</option>
-          <option value="LENGKAP">Foto Lengkap</option>
-          <option value="INV_BELUM">Belum Foto Invoice</option>
-          <option value="SJ_BELUM">Belum Foto SJ</option>
-        </select>
-        <select id="piutang-customer-filter" onchange="render()"
-          class="px-2.5 py-2 sm:px-3 sm:py-2.5 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white font-medium">
-          <option value="ALL">Semua Customer</option>
-        </select>
-      </div>
+    <div class="install-actions">
+      <button id="install-trigger-btn" type="button" class="install-btn">Install</button>
+      <button id="install-dismiss-btn" type="button" class="install-close" aria-label="Tutup">&times;</button>
     </div>
+  </div>
 
-    <!-- Summary Strip (Daftar PO) -->
-    <div id="summary-strip" class="flex flex-wrap items-center justify-between gap-2 bg-white border border-zinc-200 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 text-[11px] sm:text-xs">
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span class="text-zinc-500">Total Data: <strong id="total-count" class="text-zinc-900">0</strong></span>
-        <span class="text-emerald-700 font-medium">Foto DO: <strong id="total-do-ada">0</strong></span>
-        <span class="text-amber-700 font-medium">Belum DO: <strong id="total-do-belum">0</strong></span>
-      </div>
-      <span class="text-zinc-500">Total Qty: <strong id="total-qty" class="text-[#27727B]">0 Pcs</strong></span>
+  <!-- Splash Loading -->
+  <div id="splash-screen">
+    <div class="splash-logo-wrap">
+      <img src="./icons/icon-192.png" alt="Logo Sakira Supply" />
     </div>
-
-    <!-- Summary Strip (Piutang) -->
-    <div id="piutang-summary-strip" class="hidden flex-wrap items-center justify-between gap-2 bg-white border border-zinc-200 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 text-[11px] sm:text-xs">
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span class="text-zinc-500">Total Piutang: <strong id="piutang-total-count" class="text-zinc-900">0 Invoice</strong></span>
-        <span class="text-emerald-700 font-medium">Lengkap: <strong id="piutang-total-lengkap">0</strong></span>
-        <span class="text-amber-700 font-medium">Belum Lengkap: <strong id="piutang-total-belum">0</strong></span>
-      </div>
-      <span class="text-zinc-500">Total Nilai: <strong id="piutang-total-amount" class="text-[#C1232B]">Rp 0</strong></span>
+    <div class="splash-brand">
+      <p>CV. Sakira Supply Solution</p>
+      <h1>Sakira <span>Supply</span></h1>
     </div>
-
-    <!-- Loading Indicator -->
-    <div id="loading" class="text-center py-10 text-xs sm:text-sm text-zinc-500">Memuat data dari Google Sheets...</div>
-
-    <!-- List Container (Daftar PO, Pelanggan & Piutang) -->
-    <div id="list-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3 hidden"></div>
-
-    <!-- Hidden File Input untuk Upload Foto DO -->
-    <input id="do-file-input" type="file" accept="image/*" class="hidden" onchange="handleDoFileSelected(event)" />
-
-    <!-- Surat Jalan View -->
-    <div id="suratjalan-container" class="hidden space-y-3 sm:space-y-4">
-      <!-- Kontrol Pilih No PO, Tanggal Pengiriman, Packing, Export PDF & Cetak -->
-      <div id="sj-controls" class="bg-white border border-zinc-200 rounded-2xl p-3 sm:p-4 shadow-xs space-y-2.5 sm:space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
-          <div class="min-w-0">
-            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Tanggal Pengiriman</label>
-            <input id="sj-ship-date" type="date" onclick="openDatePicker(this)" onchange="renderSuratJalanFromPo()" oninput="renderSuratJalanFromPo()"
-              class="date-click-picker w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 pr-8 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white font-medium" />
-          </div>
-          <div class="min-w-0">
-            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Pilih No PO (Database)</label>
-            <select id="sj-select" onchange="onSuratJalanPoChange()" class="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white font-medium"></select>
-          </div>
-          <div class="min-w-0">
-            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Pilih No Surat Jalan</label>
-            <select id="sj-no-select" onchange="onSuratJalanNoChange()" class="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white font-medium"></select>
-          </div>
-        </div>
-
-        <div id="sj-quick-pills" class="hidden flex-wrap items-center gap-1.5 pt-0.5"></div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-          <div class="min-w-0">
-            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Courier Type</label>
-            <input id="sj-courier" type="text" oninput="renderSuratJalanFromPo()" class="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200" />
-          </div>
-          <div class="min-w-0">
-            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Licence No</label>
-            <input id="sj-licence" type="text" oninput="renderSuratJalanFromPo()" placeholder="No. Polisi" class="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200" />
-          </div>
-        </div>
-
-        <!-- Input & Dropdown Pilihan Packing (Auto-Save ke Database) + Tombol Aksi -->
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3 items-end pt-1">
-          <div class="min-w-0 sm:col-span-3">
-            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Packing Baris 1 (G19)</label>
-            <input id="sj-packing1" list="packing-presets" type="text" oninput="onPackingInput()" placeholder="Contoh: 8 Bal @ 1200 Pcs"
-              class="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white" />
-          </div>
-          <div class="min-w-0 sm:col-span-3">
-            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Packing Baris 2 / Sisa (G20)</label>
-            <input id="sj-packing2" list="packing-presets" type="text" oninput="onPackingInput()" placeholder="Contoh: 1 Bal 408 Pcs"
-              class="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white" />
-          </div>
-          <div class="sm:col-span-6 grid grid-cols-3 gap-1.5 sm:gap-2">
-            <button id="sj-apply-btn" type="button" onclick="applySuratJalanChanges()" class="px-2.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-[#27727B] text-white hover:opacity-95 transition">
-              Simpan ke Sheet
-            </button>
-            <button id="sj-export-pdf-btn" type="button" onclick="exportSuratJalanPdfA5()" class="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-[#C1232B] text-white hover:bg-[#a61d24] transition">
-              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-              <span>Export PDF</span>
-            </button>
-            <button type="button" onclick="window.print()" class="px-2.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-zinc-900 text-white hover:bg-zinc-800 transition">
-              Cetak
-            </button>
-          </div>
-        </div>
-
-        <div id="packing-save-status" class="text-[10px] sm:text-[11px] text-zinc-500 h-3.5"></div>
-
-        <datalist id="packing-presets">
-          <option value="8 Bal @ 1200 Pcs"></option>
-          <option value="1 Bal 408 Pcs"></option>
-          <option value="5 Bal @ 1000 Pcs"></option>
-          <option value="10 Bal @ 1000 Pcs"></option>
-          <option value="10 Dus @ 500 Pcs"></option>
-          <option value="1 Box"></option>
-        </datalist>
-      </div>
-
-      <!-- Kertas Surat Jalan -->
-      <div id="sj-paper" class="bg-white border-2 border-zinc-900 p-4 sm:p-6 shadow-sm text-[10px] sm:text-xs text-zinc-900 overflow-x-auto">
-        <!-- Kop Surat -->
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b-2 border-zinc-900 pb-2.5 mb-2 gap-3 sm:gap-4">
-          <div class="flex items-center">
-            <img id="sj-logo-img" alt="SAKIRA PACKAGING" class="h-14 sm:h-[74px] w-auto object-contain shrink-0 hidden" />
-            <div id="sj-logo-fallback" class="font-extrabold text-base sm:text-lg tracking-wider text-[#C1232B]">SAKIRA PACKAGING</div>
-          </div>
-          <div class="sm:text-right leading-snug shrink-0">
-            <div id="sj-comp-name" class="font-bold text-sm sm:text-base tracking-wide">CV. SAKIRA SUPPLY SOLUTION</div>
-            <div id="sj-comp-addr1"></div>
-            <div id="sj-comp-addr2"></div>
-            <div id="sj-comp-addr3"></div>
-            <div id="sj-comp-phone" class="mt-1"></div>
-            <div class="font-bold text-sm sm:text-base tracking-wide mt-1.5" id="sj-title">DELIVERY NOTE</div>
-          </div>
-        </div>
-
-        <!-- Info Pengiriman & Tujuan -->
-        <div class="grid grid-cols-1 sm:grid-cols-12 border border-zinc-900 mb-1.5">
-          <div class="sm:col-span-7 sm:border-r border-b sm:border-b-0 border-zinc-900 divide-y divide-zinc-900">
-            <div class="flex px-2 py-1"><span class="w-24 sm:w-28">No PO</span><span>: <strong id="sj-no-posj"></strong></span></div>
-            <div class="flex px-2 py-1"><span class="w-24 sm:w-28">No SJ</span><span>: <span id="sj-no-sj"></span></span></div>
-            <div class="flex px-2 py-1"><span class="w-24 sm:w-28">Date</span><span>: <span id="sj-date"></span></span></div>
-            <div class="flex px-2 py-1"><span class="w-24 sm:w-28">Courier Type</span><span>: <span id="sj-courier-val"></span></span></div>
-            <div class="flex px-2 py-1"><span class="w-24 sm:w-28">Licence No</span><span>: <span id="sj-licence-val"></span></span></div>
-          </div>
-          <div class="sm:col-span-5 flex flex-col justify-between divide-y divide-zinc-900">
-            <div class="p-2 flex-1 space-y-1">
-              <div>Deliver To :</div>
-              <div id="sj-deliver-name" class="font-bold"></div>
-              <div id="sj-deliver-addr" class="leading-relaxed"></div>
-            </div>
-            <div class="px-2 py-1">Telp : <span id="sj-deliver-telp"></span></div>
-          </div>
-        </div>
-
-        <!-- Tabel Item -->
-        <div class="overflow-x-auto">
-          <table class="w-full border-collapse border border-zinc-900 text-[10px] sm:text-xs">
-            <thead>
-              <tr class="text-center font-bold">
-                <th class="border border-zinc-900 px-1.5 py-1 sm:px-2 sm:py-1.5 w-8 sm:w-10">NO.</th>
-                <th class="border border-zinc-900 px-1.5 py-1 sm:px-2 sm:py-1.5">PART NAME / CODE</th>
-                <th class="border border-zinc-900 px-1.5 py-1 sm:px-2 sm:py-1.5 w-24 sm:w-32">PACKING</th>
-                <th class="border border-zinc-900 px-1.5 py-1 sm:px-2 sm:py-1.5 w-20 sm:w-24">QUANTITY</th>
-                <th class="border border-zinc-900 px-1.5 py-1 sm:px-2 sm:py-1.5 w-24 sm:w-32">REMARKS</th>
-              </tr>
-            </thead>
-            <tbody id="sj-items-body"></tbody>
-          </table>
-        </div>
-
-        <!-- Footer Shipment Mark -->
-        <div id="sj-footer-mark" class="border-x border-b border-zinc-900 text-center py-2 px-3 font-medium mb-2.5 sm:mb-3 min-h-[38px] leading-snug break-words"></div>
-
-        <!-- Kolom Tanda Tangan -->
-        <div class="grid grid-cols-2 sm:grid-cols-12 items-stretch">
-          <div class="sm:col-span-8 grid grid-cols-2 sm:grid-cols-4 border border-zinc-900 text-center">
-            <div class="p-1.5 sm:p-2 border-b sm:border-b-0 border-r border-zinc-900 h-16 sm:h-20 flex flex-col justify-between">
-              <span id="sig-dibuat">DIBUAT</span>
-            </div>
-            <div class="p-1.5 sm:p-2 border-b sm:border-b-0 sm:border-r border-zinc-900 h-16 sm:h-20 flex flex-col justify-between">
-              <span id="sig-diketahui">DIKETAHUI</span>
-            </div>
-            <div class="p-1.5 sm:p-2 border-r border-zinc-900 h-16 sm:h-20 flex flex-col justify-between">
-              <span id="sig-security">SECURITY</span>
-            </div>
-            <div class="p-1.5 sm:p-2 h-16 sm:h-20 flex flex-col justify-between">
-              <span id="sig-driver">DRIVER</span>
-            </div>
-          </div>
-          <div class="col-span-2 sm:col-span-4 p-1.5 sm:p-2 h-16 sm:h-20 flex flex-col justify-between text-center">
-            <span id="sig-diterima">Diterima Oleh :</span>
-            <span class="tracking-widest">...................</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <!-- Tombol Mengambang (Floating Action Button) di Kanan Bawah -->
-  <button id="add-btn" onclick="handleFabClick()" aria-label="Tambah Transaksi"
-    class="fixed bottom-16 right-3.5 sm:bottom-6 sm:right-6 z-40 inline-flex items-center gap-1.5 px-4 py-3 rounded-full bg-[#C1232B] text-white text-xs sm:text-sm font-bold shadow-lg shadow-red-900/25 hover:bg-[#a61d24] active:scale-95 transition print:hidden">
-    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-    </svg>
-    <span id="add-btn-text">Tambah PO</span>
-  </button>
-
-  <!-- Bottom Tab Navigation khusus Mobile View -->
-  <nav class="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-zinc-200 px-1.5 py-1 shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
-    <div class="grid grid-cols-4 gap-1">
-      <button id="mob-tab-shipments" onclick="switchTab('shipments')" class="flex flex-col items-center justify-center py-1 rounded-xl text-[#C1232B] bg-red-50/70 transition">
-        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />
-        </svg>
-        <span class="text-[10px] font-bold">Daftar PO</span>
-      </button>
-      <button id="mob-tab-suratjalan" onclick="switchTab('suratjalan')" class="flex flex-col items-center justify-center py-1 rounded-xl text-zinc-500 transition">
-        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-        </svg>
-        <span class="text-[10px] font-semibold">Surat Jalan</span>
-      </button>
-      <button id="mob-tab-customers" onclick="switchTab('customers')" class="flex flex-col items-center justify-center py-1 rounded-xl text-zinc-500 transition">
-        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-        </svg>
-        <span class="text-[10px] font-semibold">Pelanggan</span>
-      </button>
-      <button id="mob-tab-piutang" onclick="switchTab('piutang')" class="flex flex-col items-center justify-center py-1 rounded-xl text-zinc-500 transition">
-        <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-        </svg>
-        <span class="text-[10px] font-semibold">Piutang</span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- Modal Lihat Foto Delivery Order (DO) -->
-  <div id="do-preview-modal" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-3 sm:p-4" onclick="closeDoModal()">
-    <div class="w-full max-w-2xl bg-white rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3 max-h-[92vh] flex flex-col" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between gap-2 pb-2 border-b border-zinc-100">
-        <div>
-          <h3 id="do-modal-title" class="text-sm sm:text-base font-bold text-zinc-900">Foto Delivery Order (DO)</h3>
-          <p id="do-modal-subtitle" class="text-[11px] text-zinc-500"></p>
-        </div>
-        <button type="button" onclick="closeDoModal()" class="text-zinc-400 hover:text-zinc-700 text-xl font-bold px-2">&times;</button>
-      </div>
-
-      <div id="do-image-wrapper" class="flex-1 overflow-auto bg-zinc-100 rounded-xl flex items-center justify-center p-2 min-h-[240px] max-h-[65vh]">
-        <div id="do-image-loading" class="text-xs text-zinc-500 py-8">Memuat foto Delivery Order...</div>
-        <img id="do-preview-img" alt="Foto Delivery Order" class="hidden max-w-full max-h-[62vh] object-contain rounded-lg shadow-xs" />
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-100">
-        <div class="flex items-center gap-1.5">
-          <button id="do-replace-btn" type="button" onclick="replaceDoFromModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
-            Ganti Foto DO
-          </button>
-          <button id="do-delete-btn" type="button" onclick="deleteDoFromModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-50 text-red-700 hover:bg-red-100 transition">
-            Hapus Foto
-          </button>
-        </div>
-        <div class="flex items-center gap-2">
-          <a id="do-open-drive-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 transition">
-            Buka Tab Baru
-          </a>
-          <button type="button" onclick="closeDoModal()" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-zinc-900 text-white">
-            Tutup
-          </button>
-        </div>
+    <div class="spinner" aria-hidden="true"></div>
+    <div id="splash-status" class="splash-status">Menghubungkan ke Google Spreadsheet...</div>
+    <div id="splash-fallback" class="splash-fallback">
+      <p>Jika halaman belum muncul (misal memerlukan login akun Google), silakan muat ulang atau buka langsung.</p>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-secondary" onclick="loadAppFrame()">Muat Ulang</button>
+        <a id="direct-open-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary">Buka Langsung</a>
       </div>
     </div>
   </div>
 
-  <!-- Modal Lihat Foto Piutang (Invoice / Surat Jalan) -->
-  <div id="piutang-photo-preview-modal" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-3 sm:p-4" onclick="closePiutangPhotoPreview()">
-    <div class="w-full max-w-2xl bg-white rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3 max-h-[92vh] flex flex-col" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between gap-2 pb-2 border-b border-zinc-100">
-        <div>
-          <h3 id="piutang-preview-title" class="text-sm sm:text-base font-bold text-zinc-900">Foto Dokumen Piutang</h3>
-          <p id="piutang-preview-subtitle" class="text-[11px] text-zinc-500"></p>
-        </div>
-        <button type="button" onclick="closePiutangPhotoPreview()" class="text-zinc-400 hover:text-zinc-700 text-xl font-bold px-2">&times;</button>
-      </div>
-
-      <div class="flex-1 overflow-auto bg-zinc-100 rounded-xl flex items-center justify-center p-2 min-h-[240px] max-h-[65vh]">
-        <div id="piutang-preview-loading" class="text-xs text-zinc-500 py-8">Memuat foto dokumen...</div>
-        <img id="piutang-preview-img" alt="Foto Dokumen Piutang" class="hidden max-w-full max-h-[62vh] object-contain rounded-lg shadow-xs" />
-      </div>
-
-      <div class="flex items-center justify-end gap-2 pt-2 border-t border-zinc-100">
-        <a id="piutang-preview-drive-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 transition">
-          Buka Tab Baru
-        </a>
-        <button type="button" onclick="closePiutangPhotoPreview()" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-zinc-900 text-white">
-          Tutup
-        </button>
-      </div>
+  <!-- Offline Screen -->
+  <div id="offline-screen">
+    <div class="splash-logo-wrap">
+      <img src="./icons/icon-192.png" alt="Logo Sakira Supply" />
     </div>
+    <h2>Koneksi Internet Terputus</h2>
+    <p>Aplikasi Sakira Supply memerlukan koneksi internet untuk menyinkronkan data Google Sheets secara langsung.</p>
+    <button type="button" class="btn-primary" onclick="retryConnection()">Coba Lagi</button>
   </div>
 
-  <!-- Modal Konfirmasi Ubah Status PO -->
-  <div id="status-confirm-modal" class="fixed inset-0 z-50 bg-black/40 hidden items-center justify-center p-4" onclick="closeStatusConfirm()">
-    <div class="w-full max-w-sm bg-white rounded-2xl p-4 sm:p-5 shadow-xl space-y-3 sm:space-y-4" onclick="event.stopPropagation()">
-      <div class="space-y-1">
-        <h3 class="text-sm sm:text-base font-bold text-zinc-900">Konfirmasi Ubah Status PO</h3>
-        <p id="status-confirm-msg" class="text-[11px] sm:text-xs text-zinc-600 leading-relaxed"></p>
-      </div>
-      <div class="flex justify-end gap-2 pt-2 border-t border-zinc-100">
-        <button type="button" onclick="closeStatusConfirm()" class="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold border border-zinc-200 text-zinc-600">
-          Batal
-        </button>
-        <button id="status-confirm-yes" type="button" onclick="confirmStatusChange()" class="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold text-white bg-[#C1232B]">
-          Ya, Ubah Status
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal / Bottom Sheet Form Tambah & Edit (PO & Pelanggan) -->
-  <div id="modal-backdrop" class="fixed inset-0 z-50 bg-black/40 hidden items-end sm:items-center justify-center sm:p-4" onclick="closeModal()">
-    <div class="w-full sm:max-w-lg bg-white rounded-t-2xl sm:rounded-2xl p-4 sm:p-5 max-h-[90vh] overflow-y-auto shadow-xl" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between pb-2.5 sm:pb-3 mb-3 sm:mb-4 border-b border-zinc-100">
-        <h2 id="modal-title" class="text-sm sm:text-base font-bold">Tambah Data</h2>
-        <button onclick="closeModal()" class="text-zinc-400 hover:text-zinc-700 text-lg font-bold px-2">&times;</button>
-      </div>
-
-      <form id="data-form" onsubmit="handleSubmit(event)" class="space-y-2.5 sm:space-y-3">
-        <!-- Form Daftar PO -->
-        <div id="shipment-fields" class="space-y-2.5 sm:space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div class="min-w-0">
-              <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Tanggal</label>
-              <input id="f-date" type="date" onclick="openDatePicker(this)" class="date-click-picker w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 pr-8 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white" />
-            </div>
-            <div class="min-w-0">
-              <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Expected Ship Date</label>
-              <input id="f-expected-ship-date" type="date" onclick="openDatePicker(this)" class="date-click-picker w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 pr-8 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white" />
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-2 sm:gap-2.5">
-            <div class="min-w-0">
-              <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Qty (Pcs)</label>
-              <input id="f-qty" type="number" class="w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white" />
-            </div>
-            <div class="min-w-0">
-              <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Unit Price</label>
-              <input id="f-unit-price" type="number" step="any" min="0" placeholder="Contoh: 1500" class="w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white" />
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-2 sm:gap-2.5">
-            <div class="min-w-0">
-              <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">PO Number</label>
-              <input id="f-po" type="text" oninput="onPoNumberInput()" class="w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200" />
-            </div>
-            <div class="min-w-0">
-              <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">No Surat Jalan</label>
-              <input id="f-sj" type="text" class="w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200" />
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-2 sm:gap-2.5">
-            <div class="min-w-0">
-              <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Pelanggan</label>
-              <select id="f-customer" onchange="onFormCustomerChange()" class="w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white"></select>
-            </div>
-            <div class="min-w-0">
-              <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Type Customer</label>
-              <select id="f-customer-type" class="w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white"></select>
-            </div>
-          </div>
-          <div>
-            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Suplyer</label>
-            <select id="f-supplier" class="w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white"></select>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div class="min-w-0">
-              <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Item / Produk</label>
-              <select id="f-item" class="w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white"></select>
-            </div>
-            <div class="min-w-0">
-              <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Status PO</label>
-              <select id="f-status" class="w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white">
-                <option value="On Proses">On Proses</option>
-                <option value="Terkirim">Terkirim</option>
-              </select>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-2 sm:gap-2.5">
-            <div class="min-w-0">
-              <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Shipment Mark</label>
-              <input id="f-smark" type="text" class="w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200" />
-            </div>
-            <div class="min-w-0">
-              <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">End Mark</label>
-              <input id="f-emark" type="text" class="w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Catatan (Remaks)</label>
-            <input id="f-remaks" type="text" oninput="onRemaksManualInput()" placeholder="Otomatis mengikuti Nomor PO" class="w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200" />
-          </div>
-        </div>
-
-        <!-- Form Pelanggan -->
-        <div id="customer-fields" class="space-y-2.5 sm:space-y-3 hidden">
-          <div>
-            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Nama Pelanggan</label>
-            <input id="c-name" type="text" class="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200" />
-          </div>
-          <div>
-            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Type Customer</label>
-            <input id="c-type" type="text" placeholder="Contoh: Local Customer" class="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200" />
-          </div>
-          <div>
-            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Suplyer</label>
-            <input id="c-supplier" type="text" placeholder="Contoh: PT. Elsa Jaya Spunbond" class="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200" />
-          </div>
-          <div>
-            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Item / Produk</label>
-            <input id="c-item" type="text" class="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200" />
-          </div>
-          <div>
-            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Alamat</label>
-            <textarea id="c-address" rows="3" class="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200"></textarea>
-          </div>
-          <div>
-            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Kontak (CP)</label>
-            <input id="c-cp" type="text" class="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200" />
-          </div>
-        </div>
-
-        <div class="flex justify-end gap-2 pt-2.5 sm:pt-3 border-t border-zinc-100">
-          <button type="button" onclick="closeModal()" class="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold border border-zinc-200 text-zinc-600">Batal</button>
-          <button id="save-btn" type="submit" class="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#C1232B] text-white">Simpan</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal / Bottom Sheet Input & Edit Piutang -->
-  <div id="piutang-modal" class="fixed inset-0 z-50 bg-black/45 hidden items-end sm:items-center justify-center sm:p-4" onclick="closePiutangModal()">
-    <div class="w-full sm:max-w-lg bg-white rounded-t-2xl sm:rounded-2xl p-4 sm:p-5 max-h-[92vh] overflow-y-auto shadow-2xl" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between pb-2.5 sm:pb-3 mb-3 sm:mb-4 border-b border-zinc-100">
-        <div>
-          <h2 id="piutang-modal-title" class="text-sm sm:text-base font-bold text-zinc-900">Input Piutang</h2>
-          <p class="text-[10px] sm:text-[11px] text-zinc-500">Data akan tersimpan otomatis ke sheet Piutang</p>
-        </div>
-        <button type="button" onclick="closePiutangModal()" class="text-zinc-400 hover:text-zinc-700 text-xl font-bold px-2">&times;</button>
-      </div>
-
-      <form id="piutang-form" onsubmit="handlePiutangSubmit(event)" class="space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div class="min-w-0">
-            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Tanggal <span class="text-red-500">*</span></label>
-            <input id="p-date" type="date" required onclick="openDatePicker(this)"
-              class="date-click-picker w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 pr-8 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white" />
-          </div>
-          <div class="min-w-0">
-            <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Nomor Invoice <span class="text-red-500">*</span></label>
-            <input id="p-invoice" type="text" required placeholder="Contoh: INV-2026-001"
-              class="w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white" />
-          </div>
-        </div>
-
-        <div class="min-w-0">
-          <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Nama Customer <span class="text-red-500">*</span></label>
-          <select id="p-customer" required
-            class="w-full min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white">
-            <option value="">-- Pilih Customer --</option>
-          </select>
-        </div>
-
-        <div class="min-w-0">
-          <label class="block text-[11px] sm:text-xs font-semibold text-zinc-600 mb-1">Nilai Piutang <span class="text-red-500">*</span></label>
-          <div class="relative">
-            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs sm:text-sm font-bold text-zinc-400">Rp</span>
-            <input id="p-amount" type="text" inputmode="numeric" required oninput="onPiutangAmountInput(this)" placeholder="0"
-              class="w-full min-w-0 pl-9 pr-3 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold rounded-xl border border-zinc-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#C1232B]/30" />
-          </div>
-          <p id="p-amount-hint" class="text-[10px] text-zinc-400 mt-0.5">Masukkan nominal dalam Rupiah</p>
-        </div>
-
-        <!-- Upload Foto Invoice -->
-        <div class="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <label class="block text-[11px] sm:text-xs font-bold text-zinc-800">Upload Foto Invoice</label>
-              <p class="text-[10px] text-zinc-500">Mendukung crop &amp; mode Foto Asli, Dokumen, Black &amp; White</p>
-            </div>
-            <span id="p-invoice-mode-badge" class="hidden px-2 py-0.5 rounded-md text-[10px] font-semibold bg-teal-50 text-[#27727B] border border-teal-200/70"></span>
-          </div>
-
-          <input id="p-invoice-file" type="file" accept="image/*" class="hidden" onchange="handlePiutangFileSelect('invoice', event)" />
-
-          <div id="p-invoice-empty" onclick="triggerPiutangPhotoUpload('invoice')"
-            class="cursor-pointer border-2 border-dashed border-zinc-300 hover:border-[#C1232B] bg-white rounded-xl py-4 px-3 text-center transition">
-            <svg class="w-6 h-6 mx-auto text-zinc-400 mb-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            <span class="text-xs font-semibold text-zinc-700">Pilih / Ambil Foto Invoice</span>
-          </div>
-
-          <div id="p-invoice-preview-box" class="hidden space-y-2">
-            <div class="relative bg-zinc-900/5 border border-zinc-200 rounded-xl overflow-hidden flex items-center justify-center min-h-[120px] max-h-48">
-              <div id="p-invoice-loading" class="hidden text-[11px] text-zinc-500 py-6">Memuat foto Invoice...</div>
-              <img id="p-invoice-thumb" alt="Preview Foto Invoice" class="max-h-48 w-auto object-contain" />
-            </div>
-            <div class="grid grid-cols-3 gap-1.5">
-              <button type="button" onclick="reopenPhotoEditor('invoice')" class="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-[#27727B] text-white hover:opacity-95 transition">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
-                <span>Edit / Crop</span>
-              </button>
-              <button type="button" onclick="triggerPiutangPhotoUpload('invoice')" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 transition">
-                Ganti Foto
-              </button>
-              <button type="button" onclick="clearPiutangPhoto('invoice')" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-red-50 text-red-700 border border-red-200/70 hover:bg-red-100 transition">
-                Hapus
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Upload Foto Surat Jalan -->
-        <div class="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <label class="block text-[11px] sm:text-xs font-bold text-zinc-800">Upload Foto Surat Jalan</label>
-              <p class="text-[10px] text-zinc-500">Mendukung crop &amp; mode Foto Asli, Dokumen, Black &amp; White</p>
-            </div>
-            <span id="p-sj-mode-badge" class="hidden px-2 py-0.5 rounded-md text-[10px] font-semibold bg-teal-50 text-[#27727B] border border-teal-200/70"></span>
-          </div>
-
-          <input id="p-sj-file" type="file" accept="image/*" class="hidden" onchange="handlePiutangFileSelect('sj', event)" />
-
-          <div id="p-sj-empty" onclick="triggerPiutangPhotoUpload('sj')"
-            class="cursor-pointer border-2 border-dashed border-zinc-300 hover:border-[#C1232B] bg-white rounded-xl py-4 px-3 text-center transition">
-            <svg class="w-6 h-6 mx-auto text-zinc-400 mb-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            <span class="text-xs font-semibold text-zinc-700">Pilih / Ambil Foto Surat Jalan</span>
-          </div>
-
-          <div id="p-sj-preview-box" class="hidden space-y-2">
-            <div class="relative bg-zinc-900/5 border border-zinc-200 rounded-xl overflow-hidden flex items-center justify-center min-h-[120px] max-h-48">
-              <div id="p-sj-loading" class="hidden text-[11px] text-zinc-500 py-6">Memuat foto Surat Jalan...</div>
-              <img id="p-sj-thumb" alt="Preview Foto Surat Jalan" class="max-h-48 w-auto object-contain" />
-            </div>
-            <div class="grid grid-cols-3 gap-1.5">
-              <button type="button" onclick="reopenPhotoEditor('sj')" class="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-[#27727B] text-white hover:opacity-95 transition">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
-                <span>Edit / Crop</span>
-              </button>
-              <button type="button" onclick="triggerPiutangPhotoUpload('sj')" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 transition">
-                Ganti Foto
-              </button>
-              <button type="button" onclick="clearPiutangPhoto('sj')" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-red-50 text-red-700 border border-red-200/70 hover:bg-red-100 transition">
-                Hapus
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="flex justify-end gap-2 pt-3 border-t border-zinc-100">
-          <button type="button" onclick="closePiutangModal()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-zinc-200 text-zinc-600">Batal</button>
-          <button id="piutang-save-btn" type="submit" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#C1232B] text-white hover:bg-[#a61d24] transition">Simpan Piutang</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal Editor Foto (Crop + Foto Asli / Dokumen / Black & White + Putar) -->
-  <div id="photo-editor-modal" class="fixed inset-0 z-[60] bg-zinc-950/90 hidden flex-col items-center justify-center p-2 sm:p-4">
-    <div class="w-full max-w-2xl bg-zinc-900 text-white rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[95vh] border border-zinc-800">
-      <!-- Editor Header -->
-      <div class="flex items-center justify-between px-3.5 py-2.5 border-b border-zinc-800">
-        <div>
-          <h3 id="editor-modal-title" class="text-xs sm:text-sm font-bold text-white">Edit &amp; Crop Foto</h3>
-          <p class="text-[10px] text-zinc-400">Geser sudut atau sisi kotak untuk memotong area dokumen</p>
-        </div>
-        <button type="button" onclick="closePhotoEditor()" class="text-zinc-400 hover:text-white text-xl font-bold px-2">&times;</button>
-      </div>
-
-      <!-- Canvas Workspace -->
-      <div id="photo-editor-stage" class="relative flex-1 bg-zinc-950 flex items-center justify-center p-2 sm:p-3 overflow-hidden min-h-[260px] max-h-[54vh]">
-        <canvas id="photo-editor-canvas" class="max-w-full max-h-full block rounded-lg cursor-crosshair"></canvas>
-      </div>
-
-      <!-- Controls -->
-      <div class="p-3 sm:p-4 bg-zinc-900 border-t border-zinc-800 space-y-3">
-        <!-- Pilihan Mode Filter -->
-        <div>
-          <p class="text-[10px] uppercase tracking-wider font-semibold text-zinc-400 mb-1.5">Mode Tampilan Foto</p>
-          <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
-            <button id="filter-btn-original" type="button" onclick="setEditorFilter('original')"
-              class="px-2 py-2 rounded-xl text-[11px] sm:text-xs font-bold border transition bg-[#C1232B] text-white border-[#C1232B]">
-              Foto Asli
-            </button>
-            <button id="filter-btn-document" type="button" onclick="setEditorFilter('document')"
-              class="px-2 py-2 rounded-xl text-[11px] sm:text-xs font-bold border transition bg-zinc-800 text-zinc-200 border-zinc-700 hover:bg-zinc-700">
-              Dokumen
-            </button>
-            <button id="filter-btn-bw" type="button" onclick="setEditorFilter('bw')"
-              class="px-2 py-2 rounded-xl text-[11px] sm:text-xs font-bold border transition bg-zinc-800 text-zinc-200 border-zinc-700 hover:bg-zinc-700">
-              Black &amp; White
-            </button>
-          </div>
-        </div>
-
-        <!-- Alat Putar & Reset Crop -->
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="rotateEditorImage(-90)" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-zinc-800 text-zinc-200 hover:bg-zinc-700 border border-zinc-700 transition">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" /></svg>
-              <span>Putar Kiri</span>
-            </button>
-            <button type="button" onclick="rotateEditorImage(90)" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-zinc-800 text-zinc-200 hover:bg-zinc-700 border border-zinc-700 transition">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 10h-10a8 8 0 00-8 8v2M21 10l-6 6m6-6l-6-6" /></svg>
-              <span>Putar Kanan</span>
-            </button>
-            <button type="button" onclick="resetEditorCrop()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-zinc-800 text-zinc-200 hover:bg-zinc-700 border border-zinc-700 transition">
-              Reset Crop
-            </button>
-          </div>
-
-          <div class="flex items-center gap-2 ml-auto">
-            <button type="button" onclick="closePhotoEditor()" class="px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 transition">
-              Batal
-            </button>
-            <button id="editor-apply-btn" type="button" onclick="applyPhotoEditor()" class="px-4 py-1.5 sm:py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 transition">
-              Terapkan Foto
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+  <!-- Fullscreen Container untuk Google Apps Script Web App -->
+  <div class="app-shell">
+    <iframe
+      id="app-frame"
+      title="Aplikasi Sakira Supply"
+      allow="camera; microphone; clipboard-read; clipboard-write; fullscreen; geolocation"
+      allowfullscreen
+      referrerpolicy="no-referrer-when-downgrade"
+    ></iframe>
   </div>
 
   <script>
-    var appData = {
-      shipments: [],
-      customers: [],
-      suppliers: [],
-      customerTypes: [],
-      items: [],
-      suratJalan: null,
-      piutang: [],
-      piutangCustomers: [],
-      logoDataUri: ''
-    };
-    var activeTab = 'shipments';
-    var editingRowIndex = null;
-    var editingPiutangRowIndex = null;
-    var pendingStatusChange = null;
-    var sjInitialized = false;
-    var packingTimer = null;
-    var remaksManuallyEdited = false;
-    var currentSjGroups = [];
-    var uploadingDoRowIndex = null;
-    var viewingDoRowIndex = null;
-    var viewingPiutangPhotoToken = 0;
+    // Link deployment Web App Google Apps Script Anda (otomatis selalu memuat versi terbaru)
+    var GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwyz_JLhd2w1d_7HcAPZgPIyy1Dlq9-SB2J3lMVn_aZg5ZBoOPZ2T2VKD1ffs045Kqj/exec';
 
-    // State foto pada dialog Input Piutang
-    var piutangPhotoState = {
-      invoice: createEmptyPhotoSlot(),
-      sj: createEmptyPhotoSlot()
-    };
+    var frameEl = document.getElementById('app-frame');
+    var splashEl = document.getElementById('splash-screen');
+    var fallbackEl = document.getElementById('splash-fallback');
+    var offlineEl = document.getElementById('offline-screen');
+    var directLinkEl = document.getElementById('direct-open-link');
+    var splashTimeout = null;
+    var fallbackTimeout = null;
+    var deferredPrompt = null;
 
-    // State editor & cropping foto
-    var photoEditorState = {
-      slot: null, // 'invoice' | 'sj'
-      sourceImg: null,
-      rotation: 0, // 0, 90, 180, 270
-      filter: 'original', // 'original' | 'document' | 'bw'
-      // Crop rect in normalized [0..1] coordinates relative to rotated image
-      crop: { x: 0.04, y: 0.04, w: 0.92, h: 0.92 },
-      // Cached preview canvas (rotated + filtered)
-      previewCanvas: null,
-      displayScale: 1,
-      dragging: null, // 'move' | 'tl' | 'tr' | 'bl' | 'br' | 't' | 'b' | 'l' | 'r'
-      dragStartPt: null,
-      dragStartCrop: null
-    };
+    directLinkEl.href = GAS_WEBAPP_URL;
 
-    var MONTHS_SHORT_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    var MONTHS_LONG_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-
-    function createEmptyPhotoSlot() {
-      return {
-        originalDataUrl: '',
-        editedDataUrl: '',
-        base64: '',
-        mimeType: 'image/jpeg',
-        filter: 'original',
-        rotation: 0,
-        crop: { x: 0.04, y: 0.04, w: 0.92, h: 0.92 },
-        existingUrl: '',
-        cleared: false
-      };
+    function buildFreshUrl() {
+      var sep = GAS_WEBAPP_URL.indexOf('?') === -1 ? '?' : '&';
+      return GAS_WEBAPP_URL + sep + '_v=' + Date.now();
     }
 
-    function escapeHtml(str) {
-      var s = String(str === null || str === undefined ? '' : str);
-      return s
-        .split('&').join('&amp;')
-        .split('<').join('&lt;')
-        .split('>').join('&gt;')
-        .split('"').join('&quot;');
+    function hideSplash() {
+      clearTimeout(splashTimeout);
+      clearTimeout(fallbackTimeout);
+      splashEl.classList.add('fade-out');
     }
 
-    function formatRupiah(num) {
-      var n = Number(num);
-      if (isNaN(n)) return 'Rp 0';
-      var sign = n < 0 ? '-' : '';
-      var absInt = Math.round(Math.abs(n));
-      return sign + 'Rp ' + absInt.toLocaleString('id-ID');
-    }
-
-    function parseRupiahDigits(str) {
-      var digits = String(str || '').replace(/[^0-9]/g, '');
-      if (!digits) return '';
-      var n = parseInt(digits, 10);
-      return isNaN(n) ? '' : n;
-    }
-
-    function filterModeLabel(mode) {
-      if (mode === 'document') return 'Dokumen';
-      if (mode === 'bw') return 'Black & White';
-      return 'Foto Asli';
-    }
-
-    function applyLogoFromAppData() {
-      var img = document.getElementById('sj-logo-img');
-      var fb = document.getElementById('sj-logo-fallback');
-      if (img && appData && appData.logoDataUri) {
-        img.src = appData.logoDataUri;
-        img.classList.remove('hidden');
-        if (fb) fb.classList.add('hidden');
-      }
-    }
-
-    function formatSjDateDisplay(isoDateStr) {
-      if (!isoDateStr) return '';
-      var parts = String(isoDateStr).split('-');
-      if (parts.length !== 3) return isoDateStr;
-      var year = parts[0];
-      var monthIdx = parseInt(parts[1], 10) - 1;
-      var day = String(parseInt(parts[2], 10)).padStart(2, '0');
-      if (isNaN(monthIdx) || monthIdx < 0 || monthIdx > 11) return isoDateStr;
-      return day + ' ' + MONTHS_SHORT_EN[monthIdx] + ' ' + year;
-    }
-
-    function formatSjDateLong(isoDateStr) {
-      if (!isoDateStr) return '';
-      var parts = String(isoDateStr).split('-');
-      if (parts.length !== 3) return isoDateStr;
-      var year = parts[0];
-      var monthIdx = parseInt(parts[1], 10) - 1;
-      var day = String(parseInt(parts[2], 10)).padStart(2, '0');
-      if (isNaN(monthIdx) || monthIdx < 0 || monthIdx > 11) return isoDateStr;
-      return day + ' ' + MONTHS_LONG_EN[monthIdx] + ' ' + year;
-    }
-
-    function loadData() {
-      google.script.run
-        .withSuccessHandler(function(res) {
-          appData = res || appData;
-          if (!Array.isArray(appData.piutang)) appData.piutang = [];
-          if (!Array.isArray(appData.piutangCustomers)) appData.piutangCustomers = [];
-          applyLogoFromAppData();
-          populateDropdowns();
-          document.getElementById('loading').classList.add('hidden');
-          render();
-        })
-        .withFailureHandler(function(err) {
-          document.getElementById('loading').innerText = 'Gagal memuat data: ' + (err && err.message ? err.message : err);
-        })
-        .getInitialData();
-    }
-
-    function populateDropdowns() {
-      var filterEl = document.getElementById('customer-filter');
-      var formEl = document.getElementById('f-customer');
-      var sjSelect = document.getElementById('sj-select');
-      var sjNoSelect = document.getElementById('sj-no-select');
-      var currentFilter = filterEl.value;
-      var currentPoSelect = sjSelect.value;
-      var currentSjSelect = sjNoSelect.value;
-
-      var filterOpts = ['<option value="ALL">Semua Pelanggan</option>'];
-      var formOpts = ['<option value="">-- Pilih Pelanggan --</option>'];
-      var uniqueNames = {};
-
-      (appData.customers || []).forEach(function(c) {
-        if (c.name && !uniqueNames[c.name]) {
-          uniqueNames[c.name] = true;
-          var esc = escapeHtml(c.name);
-          filterOpts.push('<option value="' + esc + '">' + esc + '</option>');
-          formOpts.push('<option value="' + esc + '">' + esc + '</option>');
-        }
-      });
-      (appData.shipments || []).forEach(function(s) {
-        if (s.customer && !uniqueNames[s.customer]) {
-          uniqueNames[s.customer] = true;
-          var esc = escapeHtml(s.customer);
-          filterOpts.push('<option value="' + esc + '">' + esc + '</option>');
-          formOpts.push('<option value="' + esc + '">' + esc + '</option>');
-        }
-      });
-
-      filterEl.innerHTML = filterOpts.join('');
-      formEl.innerHTML = formOpts.join('');
-      if (currentFilter) filterEl.value = currentFilter;
-
-      populatePiutangCustomerDropdowns('');
-      populateCustomerTypeDropdown('');
-      populateItemDropdown('', '');
-      populateSupplierDropdown('');
-      populateSuratJalanPoDropdown(currentPoSelect, currentSjSelect);
-
-      if (!sjInitialized) {
-        loadSuratJalanInputsForSelection(sjSelect.value, sjNoSelect.value, true);
-        sjInitialized = true;
-      }
-    }
-
-    function populatePiutangCustomerDropdowns(selectedValue) {
-      var filterEl = document.getElementById('piutang-customer-filter');
-      var formEl = document.getElementById('p-customer');
-      var prevFilter = filterEl.value;
-
-      var seen = {};
-      var list = [];
-      (appData.piutangCustomers || []).forEach(function(name) {
-        var n = String(name || '').trim();
-        if (n && !seen[n]) {
-          seen[n] = true;
-          list.push(n);
-        }
-      });
-
-      // Tambahkan fallback jika piutangCustomers kosong
-      if (list.length === 0) {
-        (appData.customers || []).forEach(function(c) {
-          var n = String(c.name || '').trim();
-          if (n && !seen[n]) {
-            seen[n] = true;
-            list.push(n);
-          }
-        });
-      }
-
-      var formOpts = ['<option value="">-- Pilih Customer --</option>'];
-      var filterOpts = ['<option value="ALL">Semua Customer</option>'];
-
-      list.forEach(function(name) {
-        var esc = escapeHtml(name);
-        formOpts.push('<option value="' + esc + '">' + esc + '</option>');
-        filterOpts.push('<option value="' + esc + '">' + esc + '</option>');
-      });
-
-      // Pastikan customer yang sudah ada di data Piutang juga muncul pada filter
-      (appData.piutang || []).forEach(function(p) {
-        var n = String(p.customer || '').trim();
-        if (n && !seen[n]) {
-          seen[n] = true;
-          var esc = escapeHtml(n);
-          filterOpts.push('<option value="' + esc + '">' + esc + '</option>');
-        }
-      });
-
-      if (selectedValue && !seen[selectedValue]) {
-        var escSel = escapeHtml(selectedValue);
-        formOpts.push('<option value="' + escSel + '">' + escSel + '</option>');
-      }
-
-      formEl.innerHTML = formOpts.join('');
-      filterEl.innerHTML = filterOpts.join('');
-      if (selectedValue) formEl.value = selectedValue;
-      if (prevFilter) filterEl.value = prevFilter;
-    }
-
-    function populateCustomerTypeDropdown(currentVal) {
-      var typeEl = document.getElementById('f-customer-type');
-      var opts = ['<option value="">-- Pilih Type Customer --</option>'];
-      var seen = {};
-      var sourceList = [];
-
-      (appData.customerTypes || []).forEach(function(t) {
-        var val = String(t || '').trim();
-        if (val && !seen[val]) {
-          seen[val] = true;
-          sourceList.push(val);
-        }
-      });
-      (appData.customers || []).forEach(function(c) {
-        var val = String(c.customerType || '').trim();
-        if (val && !seen[val]) {
-          seen[val] = true;
-          sourceList.push(val);
-        }
-      });
-      (appData.shipments || []).forEach(function(s) {
-        var val = String(s.customerType || '').trim();
-        if (val && !seen[val]) {
-          seen[val] = true;
-          sourceList.push(val);
-        }
-      });
-
-      if (sourceList.length === 0) {
-        ['Local Customer', 'Export Customer'].forEach(function(defType) {
-          seen[defType] = true;
-          sourceList.push(defType);
-        });
-      }
-
-      sourceList.forEach(function(tp) {
-        var esc = escapeHtml(tp);
-        opts.push('<option value="' + esc + '">' + esc + '</option>');
-      });
-
-      if (currentVal && !seen[currentVal]) {
-        var escCur = escapeHtml(currentVal);
-        opts.push('<option value="' + escCur + '">' + escCur + '</option>');
-      }
-      typeEl.innerHTML = opts.join('');
-      if (currentVal) {
-        typeEl.value = currentVal;
-      }
-    }
-
-    function populateSupplierDropdown(currentVal) {
-      var supEl = document.getElementById('f-supplier');
-      var opts = ['<option value="">-- Pilih Suplyer --</option>'];
-      var seen = {};
-      var sourceList = [];
-
-      (appData.suppliers || []).forEach(function(name) {
-        var val = String(name || '').trim();
-        if (val && !seen[val]) {
-          seen[val] = true;
-          sourceList.push(val);
-        }
-      });
-      (appData.customers || []).forEach(function(c) {
-        var val = String(c.supplier || '').trim();
-        if (val && !seen[val]) {
-          seen[val] = true;
-          sourceList.push(val);
-        }
-      });
-      (appData.shipments || []).forEach(function(s) {
-        var val = String(s.supplier || '').trim();
-        if (val && !seen[val]) {
-          seen[val] = true;
-          sourceList.push(val);
-        }
-      });
-
-      sourceList.forEach(function(sup) {
-        var esc = escapeHtml(sup);
-        opts.push('<option value="' + esc + '">' + esc + '</option>');
-      });
-
-      if (currentVal && !seen[currentVal]) {
-        var escCur = escapeHtml(currentVal);
-        opts.push('<option value="' + escCur + '">' + escCur + '</option>');
-      }
-      supEl.innerHTML = opts.join('');
-      if (currentVal) {
-        supEl.value = currentVal;
-      }
-    }
-
-    function populateItemDropdown(selectedCustomer, currentVal) {
-      var itemEl = document.getElementById('f-item');
-      var opts = ['<option value="">-- Pilih Item / Produk --</option>'];
-      var custItems = [];
-      var otherItems = [];
-      var seen = {};
-
-      (appData.customers || []).forEach(function(c) {
-        var it = String(c.item || '').trim();
-        if (!it || seen[it]) return;
-        seen[it] = true;
-        if (selectedCustomer && c.name === selectedCustomer) {
-          custItems.push(it);
-        } else {
-          otherItems.push(it);
-        }
-      });
-
-      (appData.items || []).forEach(function(itRaw) {
-        var it = String(itRaw || '').trim();
-        if (!it || seen[it]) return;
-        seen[it] = true;
-        otherItems.push(it);
-      });
-
-      (appData.shipments || []).forEach(function(s) {
-        var it = String(s.item || '').trim();
-        if (!it || seen[it]) return;
-        seen[it] = true;
-        if (selectedCustomer && s.customer === selectedCustomer) {
-          custItems.push(it);
-        } else {
-          otherItems.push(it);
-        }
-      });
-
-      custItems.forEach(function(it) {
-        var esc = escapeHtml(it);
-        opts.push('<option value="' + esc + '">' + esc + '</option>');
-      });
-      otherItems.forEach(function(it) {
-        var esc = escapeHtml(it);
-        opts.push('<option value="' + esc + '">' + esc + '</option>');
-      });
-
-      if (currentVal && !seen[currentVal]) {
-        var escCur = escapeHtml(currentVal);
-        opts.push('<option value="' + escCur + '">' + escCur + '</option>');
-      }
-      itemEl.innerHTML = opts.join('');
-      if (currentVal) {
-        itemEl.value = currentVal;
-      }
-    }
-
-    function onFormCustomerChange() {
-      var selectedName = document.getElementById('f-customer').value;
-      var typeEl = document.getElementById('f-customer-type');
-      var supEl = document.getElementById('f-supplier');
-      var itemEl = document.getElementById('f-item');
-      var currentItem = itemEl.value;
-
-      var custRecords = (appData.customers || []).filter(function(c) { return c.name === selectedName; });
-      var shipRecords = (appData.shipments || []).filter(function(s) { return s.customer === selectedName; });
-
-      var matchType = custRecords.find(function(c) { return c.customerType; }) || shipRecords.find(function(s) { return s.customerType; });
-      if (matchType && matchType.customerType) {
-        populateCustomerTypeDropdown(matchType.customerType);
-        typeEl.value = matchType.customerType;
-      }
-
-      var matchSup = custRecords.find(function(c) { return c.supplier; }) || shipRecords.find(function(s) { return s.supplier; });
-      if (matchSup && matchSup.supplier) {
-        populateSupplierDropdown(matchSup.supplier);
-        supEl.value = matchSup.supplier;
-      }
-
-      var itemSeen = {};
-      var matchedItems = [];
-      custRecords.forEach(function(c) {
-        if (c.item && !itemSeen[c.item]) {
-          itemSeen[c.item] = true;
-          matchedItems.push(c.item);
-        }
-      });
-      shipRecords.forEach(function(s) {
-        if (s.item && !itemSeen[s.item]) {
-          itemSeen[s.item] = true;
-          matchedItems.push(s.item);
-        }
-      });
-
-      var preferredItem = (currentItem && matchedItems.indexOf(currentItem) !== -1)
-        ? currentItem
-        : (matchedItems[0] || currentItem);
-
-      populateItemDropdown(selectedName, preferredItem);
-    }
-
-    function onPoNumberInput() {
-      if (!remaksManuallyEdited) {
-        document.getElementById('f-remaks').value = document.getElementById('f-po').value;
-      }
-    }
-
-    function onRemaksManualInput() {
-      var poVal = document.getElementById('f-po').value;
-      var remaksVal = document.getElementById('f-remaks').value;
-      remaksManuallyEdited = remaksVal !== '' && remaksVal !== poVal;
-    }
-
-    function loadSuratJalanInputsForSelection(selectedPo, selectedSj, allowSheetFallback) {
-      var rows = (appData.shipments || [])
-        .filter(function(s) { return matchesPoAndSj(s, selectedPo, selectedSj); })
-        .sort(function(a, b) { return a.rowIndex - b.rowIndex; });
-
-      var withDate = rows.find(function(s) { return s.date; });
-      document.getElementById('sj-ship-date').value = withDate ? withDate.date : '';
-
-      var withPacking = rows.find(function(s) { return s.packing; });
-      if (withPacking && withPacking.packing) {
-        var lines = String(withPacking.packing).split(String.fromCharCode(10));
-        document.getElementById('sj-packing1').value = lines[0] || '';
-        document.getElementById('sj-packing2').value = lines[1] || '';
-      } else if (allowSheetFallback && appData.suratJalan && appData.suratJalan.items && appData.suratJalan.items[0]) {
-        document.getElementById('sj-packing1').value = appData.suratJalan.items[0].packing1 || '';
-        document.getElementById('sj-packing2').value = appData.suratJalan.items[0].packing2 || '';
-      } else {
-        document.getElementById('sj-packing1').value = '';
-        document.getElementById('sj-packing2').value = '';
-      }
-
-      var withCourier = rows.find(function(s) { return s.courierType; });
-      if (withCourier && withCourier.courierType) {
-        document.getElementById('sj-courier').value = withCourier.courierType;
-      } else if (appData.suratJalan && appData.suratJalan.courierType) {
-        document.getElementById('sj-courier').value = appData.suratJalan.courierType;
-      } else {
-        document.getElementById('sj-courier').value = '';
-      }
-
-      var withLicence = rows.find(function(s) { return s.licenceNo; });
-      if (withLicence && withLicence.licenceNo) {
-        document.getElementById('sj-licence').value = withLicence.licenceNo;
-      } else if (allowSheetFallback && appData.suratJalan && appData.suratJalan.licenceNo) {
-        document.getElementById('sj-licence').value = appData.suratJalan.licenceNo;
-      } else {
-        document.getElementById('sj-licence').value = '';
-      }
-    }
-
-    function handleFabClick() {
-      if (activeTab === 'piutang') {
-        openPiutangModal();
-      } else {
-        openModal();
-      }
-    }
-
-    function switchTab(tab) {
-      activeTab = tab;
-      var activeCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#C1232B] text-white transition whitespace-nowrap';
-      var idleCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-600 transition whitespace-nowrap';
-      document.getElementById('tab-shipments').className = tab === 'shipments' ? activeCls : idleCls;
-      document.getElementById('tab-suratjalan').className = tab === 'suratjalan' ? activeCls : idleCls;
-      document.getElementById('tab-customers').className = tab === 'customers' ? activeCls : idleCls;
-      document.getElementById('tab-piutang').className = tab === 'piutang' ? activeCls : idleCls;
-
-      var mobActive = 'flex flex-col items-center justify-center py-1 rounded-xl text-[#C1232B] bg-red-50/70 transition';
-      var mobIdle = 'flex flex-col items-center justify-center py-1 rounded-xl text-zinc-500 transition';
-      document.getElementById('mob-tab-shipments').className = tab === 'shipments' ? mobActive : mobIdle;
-      document.getElementById('mob-tab-suratjalan').className = tab === 'suratjalan' ? mobActive : mobIdle;
-      document.getElementById('mob-tab-customers').className = tab === 'customers' ? mobActive : mobIdle;
-      document.getElementById('mob-tab-piutang').className = tab === 'piutang' ? mobActive : mobIdle;
-
-      var addBtn = document.getElementById('add-btn');
-      var addBtnText = document.getElementById('add-btn-text');
-      addBtn.classList.toggle('hidden', tab === 'suratjalan');
-      if (tab === 'shipments') {
-        addBtnText.innerText = 'Tambah PO';
-        addBtn.setAttribute('aria-label', 'Tambah PO');
-      } else if (tab === 'customers') {
-        addBtnText.innerText = 'Tambah Pelanggan';
-        addBtn.setAttribute('aria-label', 'Tambah Pelanggan');
-      } else if (tab === 'piutang') {
-        addBtnText.innerText = 'Input Piutang';
-        addBtn.setAttribute('aria-label', 'Input Piutang');
-      }
-
-      var searchEl = document.getElementById('search-input');
-      if (tab === 'piutang') {
-        searchEl.placeholder = 'Cari Nomor Invoice, Customer, Tanggal...';
-      } else if (tab === 'customers') {
-        searchEl.placeholder = 'Cari Nama Pelanggan, Alamat, Item, Kontak...';
-      } else {
-        searchEl.placeholder = 'Cari PO, Surat Jalan, Pelanggan, Item...';
-      }
-
-      document.getElementById('filter-bar').classList.toggle('hidden', tab === 'suratjalan');
-
-      var poFilterGroup = document.getElementById('po-filter-group');
-      poFilterGroup.className = tab === 'shipments' ? 'grid grid-cols-2 sm:flex gap-2' : 'hidden';
-
-      var piutangFilterGroup = document.getElementById('piutang-filter-group');
-      piutangFilterGroup.className = tab === 'piutang' ? 'grid grid-cols-2 sm:flex gap-2' : 'hidden';
-
-      var summaryStrip = document.getElementById('summary-strip');
-      summaryStrip.classList.toggle('hidden', tab !== 'shipments');
-      summaryStrip.classList.toggle('flex', tab === 'shipments');
-
-      var piutangSummary = document.getElementById('piutang-summary-strip');
-      piutangSummary.classList.toggle('hidden', tab !== 'piutang');
-      piutangSummary.classList.toggle('flex', tab === 'piutang');
-
-      render();
-    }
-
-    function render() {
-      var listEl = document.getElementById('list-container');
-      var sjEl = document.getElementById('suratjalan-container');
-
-      if (activeTab === 'suratjalan') {
-        listEl.classList.add('hidden');
-        sjEl.classList.remove('hidden');
-        populateSuratJalanPoDropdown(
-          document.getElementById('sj-select').value,
-          document.getElementById('sj-no-select').value
-        );
-        if (!document.getElementById('sj-ship-date').value) {
-          loadSuratJalanInputsForSelection(
-            document.getElementById('sj-select').value,
-            document.getElementById('sj-no-select').value,
-            false
-          );
-        }
-        renderSuratJalanFromPo();
+    function loadAppFrame() {
+      if (!navigator.onLine) {
+        offlineEl.classList.add('show');
         return;
       }
+      offlineEl.classList.remove('show');
+      splashEl.classList.remove('fade-out');
+      fallbackEl.classList.remove('show');
 
-      sjEl.classList.add('hidden');
-      listEl.classList.remove('hidden');
+      clearTimeout(fallbackTimeout);
+      clearTimeout(splashTimeout);
 
-      var q = document.getElementById('search-input').value.toLowerCase().trim();
-      var custFilter = document.getElementById('customer-filter').value;
-      var statusFilter = document.getElementById('status-filter').value;
-      var cards = [];
+      fallbackTimeout = setTimeout(function() {
+        fallbackEl.classList.add('show');
+      }, 9000);
 
-      if (activeTab === 'shipments') {
-        var filtered = (appData.shipments || []).filter(function(s) {
-          var rowHasDo = isValidDoPhoto(s.doPhotoUrl);
-          if (custFilter !== 'ALL' && s.customer !== custFilter) return false;
-          if (statusFilter === 'DO_ADA' && !rowHasDo) return false;
-          if (statusFilter === 'DO_BELUM' && rowHasDo) return false;
-          if (statusFilter !== 'ALL' && statusFilter !== 'DO_ADA' && statusFilter !== 'DO_BELUM' && s.status !== statusFilter) return false;
-          if (!q) return true;
-          return (
-            String(s.po || '').toLowerCase().indexOf(q) !== -1 ||
-            String(s.sj || '').toLowerCase().indexOf(q) !== -1 ||
-            String(s.customer || '').toLowerCase().indexOf(q) !== -1 ||
-            String(s.item || '').toLowerCase().indexOf(q) !== -1 ||
-            String(s.supplier || '').toLowerCase().indexOf(q) !== -1
-          );
-        });
+      frameEl.src = buildFreshUrl();
+    }
 
-        var totalQty = 0;
-        var totalDoAda = 0;
-        var totalDoBelum = 0;
-        filtered.forEach(function(s) {
-          if (typeof s.qty === 'number' && !isNaN(s.qty)) totalQty += s.qty;
-          var isTerkirim = s.status === 'Terkirim';
-          var badgeCls = isTerkirim ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800';
-          var priceText = formatUnitPrice(s);
-          var packingInline = s.packing ? String(s.packing).split(String.fromCharCode(10)).join(' / ') : '';
-
-          var supHtml = s.supplier
-            ? '<span>Suplyer: <strong class="text-zinc-800">' + escapeHtml(s.supplier) + '</strong></span>'
-            : '<span></span>';
-          var expShipHtml = s.expectedShipDateDisplay
-            ? '<span class="text-red-600 font-medium shrink-0 ml-auto text-right">Exp. Ship: <strong class="text-red-600 font-bold">' + escapeHtml(s.expectedShipDateDisplay) + '</strong></span>'
-            : '';
-          var row1MetaHtml = (s.supplier || expShipHtml)
-            ? '<div class="flex items-start justify-between gap-2 mt-1 text-[10px] sm:text-[11px] text-zinc-600">' +
-                supHtml +
-                expShipHtml +
-              '</div>'
-            : '';
-
-          var priceHtml = priceText
-            ? '<span>Unit Price: <strong class="text-zinc-800">' + escapeHtml(priceText) + '</strong></span>'
-            : '<span></span>';
-          var packingRightHtml = packingInline
-            ? '<span class="text-[#27727B] font-medium shrink-0 ml-auto text-right">Packing: <strong>' + escapeHtml(packingInline) + '</strong></span>'
-            : '';
-          var row2MetaHtml = (priceText || packingRightHtml)
-            ? '<div class="flex items-start justify-between gap-2 mt-0.5 text-[10px] sm:text-[11px] text-zinc-600">' +
-                priceHtml +
-                packingRightHtml +
-              '</div>'
-            : '';
-
-          var metaHtml = row1MetaHtml + row2MetaHtml;
-          var packingHtml = '';
-
-          var nextStatus = isTerkirim ? 'On Proses' : 'Terkirim';
-          var sliderTrackCls = isTerkirim ? 'bg-green-600' : 'bg-amber-500';
-          var sliderKnobCls = isTerkirim ? 'translate-x-4' : 'translate-x-0.5';
-
-          var hasDo = isValidDoPhoto(s.doPhotoUrl);
-          if (hasDo) totalDoAda++; else totalDoBelum++;
-          var doStatusBadge = hasDo
-            ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">DO Ada</span>'
-            : '<span class="px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-medium bg-zinc-100 text-zinc-500">Belum DO</span>';
-          var doButtonHtml = hasDo
-            ? '<button id="do-btn-' + s.rowIndex + '" onclick="viewDoPhoto(' + s.rowIndex + ')" class="inline-flex items-center justify-center gap-1 text-[10px] sm:text-[11px] px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold hover:bg-emerald-100 transition whitespace-nowrap">' +
-                '<svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>' +
-                '<span>Lihat DO</span>' +
-              '</button>'
-            : '<button id="do-btn-' + s.rowIndex + '" onclick="triggerUploadDo(' + s.rowIndex + ')" class="inline-flex items-center justify-center gap-1 text-[10px] sm:text-[11px] px-2 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 font-semibold hover:bg-sky-100 transition whitespace-nowrap">' +
-                '<svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>' +
-                '<span>Upload DO</span>' +
-              '</button>';
-
-          var cardThemeCls = isTerkirim
-            ? 'bg-emerald-50/70 border-emerald-200'
-            : 'bg-amber-50/75 border-amber-200';
-          var cardDividerCls = isTerkirim ? 'border-emerald-200/80' : 'border-amber-200/80';
-
-          cards.push(
-            '<div class="' + cardThemeCls + ' border rounded-2xl p-3 sm:p-4 shadow-xs flex flex-col justify-between gap-2 transition-colors">' +
-              '<div>' +
-                '<div class="flex items-start justify-between gap-2 mb-1">' +
-                  '<h3 class="text-xs sm:text-sm font-bold text-zinc-900 leading-snug">' + escapeHtml(s.customer || 'Pelanggan Kosong') + '</h3>' +
-                  '<div class="flex items-center gap-1 shrink-0">' +
-                    doStatusBadge +
-                    '<span class="px-2 py-0.5 rounded-lg text-[10px] sm:text-[11px] font-bold ' + badgeCls + '">' + escapeHtml(s.status) + '</span>' +
-                  '</div>' +
-                '</div>' +
-                '<div class="flex flex-wrap items-center gap-1 sm:gap-1.5 mb-1.5 sm:mb-2">' +
-                  '<span class="px-2 py-0.5 rounded-lg text-[10px] sm:text-xs font-bold bg-red-100 text-[#C1232B]">' + escapeHtml(s.po || 'Tanpa PO') + '</span>' +
-                  '<span class="px-2 py-0.5 rounded-lg text-[10px] sm:text-xs font-medium bg-zinc-100 text-zinc-600">' + escapeHtml(s.dateDisplay || '-') + '</span>' +
-                '</div>' +
-                '<p class="text-[11px] sm:text-xs text-zinc-500 mt-0.5 sm:mt-1 leading-snug">' + escapeHtml(s.item || '-') + '</p>' +
-                metaHtml +
-                packingHtml +
-              '</div>' +
-              '<div class="pt-2 border-t ' + cardDividerCls + ' space-y-1.5 sm:space-y-2">' +
-                '<div class="flex items-center justify-between gap-2 text-[11px] sm:text-xs">' +
-                  '<span class="text-zinc-500 truncate">SJ: <strong class="text-zinc-800">' + escapeHtml(s.sj || '-') + '</strong></span>' +
-                  '<div class="flex items-center gap-2 shrink-0">' +
-                    '<span class="px-2 py-0.5 rounded-md font-bold bg-teal-50 text-[#27727B]">' + escapeHtml(s.qtyDisplay) + '</span>' +
-                    '<button type="button" role="switch" aria-checked="' + isTerkirim + '" onclick="requestStatusChange(' + s.rowIndex + ', \'' + nextStatus + '\')" title="Klik untuk ubah status ke ' + nextStatus + '" class="inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-full bg-white/90 border border-zinc-200/80 shadow-2xs hover:bg-white transition cursor-pointer">' +
-                      '<span class="relative inline-flex items-center w-8 h-4 rounded-full transition-colors duration-200 ' + sliderTrackCls + '">' +
-                        '<span class="inline-block w-3 h-3 bg-white rounded-full shadow-xs transform transition-transform duration-200 ' + sliderKnobCls + '"></span>' +
-                      '</span>' +
-                      '<span class="text-[10px] sm:text-[11px] font-bold ' + (isTerkirim ? 'text-green-700' : 'text-amber-700') + '">' + escapeHtml(s.status) + '</span>' +
-                    '</button>' +
-                  '</div>' +
-                '</div>' +
-                '<div class="flex items-center justify-between gap-1.5 pt-0.5">' +
-                  doButtonHtml +
-                  '<div class="grid grid-cols-4 gap-1 flex-1">' +
-                    '<button id="po-pdf-btn-' + s.rowIndex + '" onclick="exportPurchaseOrderPdf(' + s.rowIndex + ')" class="w-full text-center text-[10px] sm:text-[11px] px-1.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200/70 font-semibold hover:bg-amber-100 transition">PDF</button>' +
-                    '<button onclick="openSuratJalanForRow(' + s.rowIndex + ')" class="w-full text-center text-[10px] sm:text-[11px] px-1.5 py-1 rounded-lg bg-teal-50 text-[#27727B] border border-teal-200/60 font-semibold hover:bg-teal-100 transition">SJ</button>' +
-                    '<button onclick="editShipment(' + s.rowIndex + ')" class="w-full text-center text-[10px] sm:text-[11px] px-1.5 py-1 rounded-lg bg-zinc-100 text-zinc-700 border border-zinc-200/70 font-medium hover:bg-zinc-200/70 transition">Edit</button>' +
-                    '<button onclick="removeItem(' + s.rowIndex + ')" class="w-full text-center text-[10px] sm:text-[11px] px-1.5 py-1 rounded-lg bg-red-50 text-red-700 border border-red-200/60 font-medium hover:bg-red-100 transition">Hapus</button>' +
-                  '</div>' +
-                '</div>' +
-              '</div>' +
-            '</div>'
-          );
-        });
-
-        listEl.innerHTML = cards.join('');
-        document.getElementById('total-count').innerText = filtered.length + ' PO';
-        document.getElementById('total-do-ada').innerText = totalDoAda + ' PO';
-        document.getElementById('total-do-belum').innerText = totalDoBelum + ' PO';
-        document.getElementById('total-qty').innerText = totalQty.toLocaleString('id-ID') + ' Pcs';
-      } else if (activeTab === 'piutang') {
-        var pCustFilter = document.getElementById('piutang-customer-filter').value;
-        var pPhotoFilter = document.getElementById('piutang-photo-filter').value;
-
-        var filteredPiutang = (appData.piutang || []).filter(function(p) {
-          var hasInv = isValidDoPhoto(p.invoicePhotoUrl);
-          var hasSj = isValidDoPhoto(p.sjPhotoUrl);
-          if (pCustFilter !== 'ALL' && p.customer !== pCustFilter) return false;
-          if (pPhotoFilter === 'LENGKAP' && !(hasInv && hasSj)) return false;
-          if (pPhotoFilter === 'INV_BELUM' && hasInv) return false;
-          if (pPhotoFilter === 'SJ_BELUM' && hasSj) return false;
-          if (!q) return true;
-          return (
-            String(p.invoiceNo || '').toLowerCase().indexOf(q) !== -1 ||
-            String(p.customer || '').toLowerCase().indexOf(q) !== -1 ||
-            String(p.dateDisplay || '').toLowerCase().indexOf(q) !== -1 ||
-            String(p.amountDisplay || '').toLowerCase().indexOf(q) !== -1
-          );
-        });
-
-        var totalAmount = 0;
-        var totalLengkap = 0;
-        var totalBelum = 0;
-
-        filteredPiutang.forEach(function(p) {
-          if (typeof p.amount === 'number' && !isNaN(p.amount)) {
-            totalAmount += p.amount;
-          }
-          var hasInv = isValidDoPhoto(p.invoicePhotoUrl);
-          var hasSj = isValidDoPhoto(p.sjPhotoUrl);
-          var isLengkap = hasInv && hasSj;
-          if (isLengkap) totalLengkap++; else totalBelum++;
-
-          var invBtn = hasInv
-            ? '<button type="button" onclick="viewPiutangPhoto(' + p.rowIndex + ', \'invoice\')" class="inline-flex items-center justify-center gap-1 text-[10px] sm:text-[11px] px-2 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold hover:bg-emerald-100 transition">' +
-                '<svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>' +
-                '<span>Foto Invoice</span>' +
-              '</button>'
-            : '<button type="button" onclick="editPiutang(' + p.rowIndex + ')" class="inline-flex items-center justify-center gap-1 text-[10px] sm:text-[11px] px-2 py-1.5 rounded-lg bg-zinc-100 text-zinc-500 border border-zinc-200 font-medium hover:bg-zinc-200/70 transition">' +
-                '<span>Belum Invoice</span>' +
-              '</button>';
-
-          var sjBtn = hasSj
-            ? '<button type="button" onclick="viewPiutangPhoto(' + p.rowIndex + ', \'sj\')" class="inline-flex items-center justify-center gap-1 text-[10px] sm:text-[11px] px-2 py-1.5 rounded-lg bg-teal-50 text-[#27727B] border border-teal-200 font-semibold hover:bg-teal-100 transition">' +
-                '<svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>' +
-                '<span>Foto SJ</span>' +
-              '</button>'
-            : '<button type="button" onclick="editPiutang(' + p.rowIndex + ')" class="inline-flex items-center justify-center gap-1 text-[10px] sm:text-[11px] px-2 py-1.5 rounded-lg bg-zinc-100 text-zinc-500 border border-zinc-200 font-medium hover:bg-zinc-200/70 transition">' +
-                '<span>Belum SJ</span>' +
-              '</button>';
-
-          var statusBadge = isLengkap
-            ? '<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-100 text-emerald-800 shrink-0">Lengkap</span>'
-            : '<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-100 text-amber-800 shrink-0">Dokumen Kurang</span>';
-
-          cards.push(
-            '<div class="bg-white border border-zinc-200 rounded-2xl p-3 sm:p-4 shadow-xs flex flex-col justify-between gap-2.5">' +
-              '<div>' +
-                '<div class="flex items-start justify-between gap-2 mb-1.5">' +
-                  '<h3 class="text-xs sm:text-sm font-bold text-zinc-900 leading-snug">' + escapeHtml(p.customer || 'Customer Kosong') + '</h3>' +
-                  statusBadge +
-                '</div>' +
-                '<div class="flex flex-wrap items-center gap-1.5 mb-2">' +
-                  '<span class="px-2 py-0.5 rounded-lg text-[10px] sm:text-xs font-bold bg-red-100 text-[#C1232B]">' + escapeHtml(p.invoiceNo || 'Tanpa No Invoice') + '</span>' +
-                  '<span class="px-2 py-0.5 rounded-lg text-[10px] sm:text-xs font-medium bg-zinc-100 text-zinc-600">' + escapeHtml(p.dateDisplay || '-') + '</span>' +
-                '</div>' +
-                '<div class="rounded-xl bg-zinc-50 border border-zinc-100 px-3 py-2 flex items-center justify-between">' +
-                  '<span class="text-[10px] sm:text-[11px] font-medium text-zinc-500">Nilai Piutang</span>' +
-                  '<span class="text-sm sm:text-base font-extrabold text-zinc-900">' + escapeHtml(p.amountDisplay || 'Rp 0') + '</span>' +
-                '</div>' +
-              '</div>' +
-              '<div class="pt-2 border-t border-zinc-100 space-y-1.5">' +
-                '<div class="grid grid-cols-2 gap-1.5">' +
-                  invBtn +
-                  sjBtn +
-                '</div>' +
-                '<div class="grid grid-cols-2 gap-1.5">' +
-                  '<button type="button" onclick="editPiutang(' + p.rowIndex + ')" class="w-full text-center text-[10px] sm:text-[11px] px-2 py-1 rounded-lg bg-zinc-100 text-zinc-700 border border-zinc-200/70 font-semibold hover:bg-zinc-200/70 transition">Edit</button>' +
-                  '<button type="button" onclick="removePiutang(' + p.rowIndex + ')" class="w-full text-center text-[10px] sm:text-[11px] px-2 py-1 rounded-lg bg-red-50 text-red-700 border border-red-200/60 font-semibold hover:bg-red-100 transition">Hapus</button>' +
-                '</div>' +
-              '</div>' +
-            '</div>'
-          );
-        });
-
-        if (cards.length === 0) {
-          listEl.innerHTML =
-            '<div class="col-span-full bg-white border border-dashed border-zinc-300 rounded-2xl p-8 text-center space-y-1.5">' +
-              '<p class="text-sm font-bold text-zinc-700">Belum ada data piutang</p>' +
-              '<p class="text-xs text-zinc-500">Klik tombol <strong>+ Input Piutang</strong> di kanan bawah untuk mencatat piutang baru.</p>' +
-            '</div>';
-        } else {
-          listEl.innerHTML = cards.join('');
-        }
-
-        document.getElementById('piutang-total-count').innerText = filteredPiutang.length + ' Invoice';
-        document.getElementById('piutang-total-lengkap').innerText = totalLengkap;
-        document.getElementById('piutang-total-belum').innerText = totalBelum;
-        document.getElementById('piutang-total-amount').innerText = formatRupiah(totalAmount);
-      } else {
-        var filteredCust = (appData.customers || []).filter(function(c) {
-          if (!q) return true;
-          return (
-            String(c.name || '').toLowerCase().indexOf(q) !== -1 ||
-            String(c.address || '').toLowerCase().indexOf(q) !== -1 ||
-            String(c.cp || '').toLowerCase().indexOf(q) !== -1 ||
-            String(c.item || '').toLowerCase().indexOf(q) !== -1 ||
-            String(c.customerType || '').toLowerCase().indexOf(q) !== -1 ||
-            String(c.supplier || '').toLowerCase().indexOf(q) !== -1
-          );
-        });
-
-        filteredCust.forEach(function(c) {
-          var typeBadge = c.customerType
-            ? '<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold bg-zinc-100 text-zinc-700">' + escapeHtml(c.customerType) + '</span>'
-            : '';
-          var supBadge = c.supplier
-            ? '<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold bg-teal-50 text-[#27727B]">Suplyer: ' + escapeHtml(c.supplier) + '</span>'
-            : '';
-          var itemP = c.item
-            ? '<p class="text-[11px] sm:text-xs text-zinc-800 font-medium mb-1">' + escapeHtml(c.item) + '</p>'
-            : '';
-
-          cards.push(
-            '<div class="bg-white border border-zinc-200 rounded-2xl p-3 sm:p-4 shadow-xs flex flex-col justify-between gap-2">' +
-              '<div>' +
-                '<div class="flex items-start justify-between gap-2 mb-1">' +
-                  '<h3 class="text-xs sm:text-sm font-bold text-zinc-900">' + escapeHtml(c.name) + '</h3>' +
-                  '<div class="flex items-center gap-1 shrink-0">' +
-                    '<button onclick="editCustomer(' + c.rowIndex + ')" class="text-[10px] sm:text-xs px-2 py-0.5 sm:py-1 rounded-lg bg-zinc-100 text-zinc-700 font-medium">Edit</button>' +
-                    '<button onclick="removeItem(' + c.rowIndex + ')" class="text-[10px] sm:text-xs px-2 py-0.5 sm:py-1 rounded-lg bg-red-50 text-red-700 font-medium">Hapus</button>' +
-                  '</div>' +
-                '</div>' +
-                '<div class="flex flex-wrap gap-1 mb-1">' + typeBadge + supBadge + '</div>' +
-                itemP +
-                '<p class="text-[11px] sm:text-xs text-zinc-500 leading-relaxed">' + escapeHtml(c.address || 'Alamat kosong') + '</p>' +
-              '</div>' +
-              '<div class="pt-1.5 sm:pt-2 border-t border-zinc-100 text-[11px] sm:text-xs font-semibold text-[#27727B]">' +
-                'Telp: ' + escapeHtml(c.cp || '-') +
-              '</div>' +
-            '</div>'
-          );
-        });
-
-        listEl.innerHTML = cards.join('');
+    function retryConnection() {
+      if (navigator.onLine) {
+        loadAppFrame();
       }
     }
 
-    function isValidDoPhoto(url) {
-      var str = String(url || '').trim();
-      if (!str) return false;
-      if (/^https?:\/\//i.test(str)) return true;
-      if (str.indexOf('data:image/') === 0) return true;
-      if (/^[a-zA-Z0-9_-]{25,}$/.test(str)) return true;
-      return false;
-    }
-
-    // ========================================================================
-    // PIUTANG FORM, CRUD & PREVIEW FOTO
-    // ========================================================================
-
-    function onPiutangAmountInput(input) {
-      var digits = parseRupiahDigits(input.value);
-      if (digits === '') {
-        input.value = '';
-        document.getElementById('p-amount-hint').innerText = 'Masukkan nominal dalam Rupiah';
-      } else {
-        input.value = digits.toLocaleString('id-ID');
-        document.getElementById('p-amount-hint').innerText = 'Terbaca: ' + formatRupiah(digits);
+    frameEl.addEventListener('load', function() {
+      if (frameEl.src && frameEl.src !== 'about:blank') {
+        hideSplash();
       }
-    }
+    });
 
-    function updatePiutangPhotoSlotUI(slot) {
-      var st = piutangPhotoState[slot];
-      var emptyEl = document.getElementById('p-' + slot + '-empty');
-      var previewBox = document.getElementById('p-' + slot + '-preview-box');
-      var thumbEl = document.getElementById('p-' + slot + '-thumb');
-      var loadingEl = document.getElementById('p-' + slot + '-loading');
-      var badgeEl = document.getElementById('p-' + slot + '-mode-badge');
+    window.addEventListener('offline', function() {
+      offlineEl.classList.add('show');
+    });
 
-      var hasPhoto = Boolean(st.editedDataUrl || (!st.cleared && st.existingUrl));
-      emptyEl.classList.toggle('hidden', hasPhoto);
-      previewBox.classList.toggle('hidden', !hasPhoto);
-
-      if (!hasPhoto) {
-        thumbEl.src = '';
-        thumbEl.classList.add('hidden');
-        loadingEl.classList.add('hidden');
-        badgeEl.classList.add('hidden');
-        return;
+    window.addEventListener('online', function() {
+      offlineEl.classList.remove('show');
+      if (!frameEl.src || frameEl.src === 'about:blank') {
+        loadAppFrame();
       }
+    });
 
-      if (st.editedDataUrl) {
-        loadingEl.classList.add('hidden');
-        thumbEl.src = st.editedDataUrl;
-        thumbEl.classList.remove('hidden');
-        badgeEl.innerText = filterModeLabel(st.filter);
-        badgeEl.classList.remove('hidden');
-      } else if (st.existingUrl) {
-        thumbEl.classList.add('hidden');
-        loadingEl.classList.remove('hidden');
-        badgeEl.innerText = 'Tersimpan';
-        badgeEl.classList.remove('hidden');
-      }
+    // Registrasi Service Worker PWA (shell cache saja, GAS selalu live/auto-update)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function() {});
+      });
     }
 
-    function openPiutangModal() {
-      editingPiutangRowIndex = null;
-      document.getElementById('piutang-form').reset();
-      document.getElementById('piutang-modal-title').innerText = 'Input Piutang';
-      document.getElementById('p-date').value = new Date().toISOString().split('T')[0];
-      document.getElementById('p-amount-hint').innerText = 'Masukkan nominal dalam Rupiah';
+    // Banner Install PWA (Android / Desktop Chrome / Edge & tips iOS Safari)
+    var installBanner = document.getElementById('install-banner');
+    var installTriggerBtn = document.getElementById('install-trigger-btn');
+    var installDismissBtn = document.getElementById('install-dismiss-btn');
+    var installSub = document.getElementById('install-sub');
 
-      populatePiutangCustomerDropdowns('');
+    var isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true;
 
-      piutangPhotoState.invoice = createEmptyPhotoSlot();
-      piutangPhotoState.sj = createEmptyPhotoSlot();
-      updatePiutangPhotoSlotUI('invoice');
-      updatePiutangPhotoSlotUI('sj');
-
-      var modal = document.getElementById('piutang-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function editPiutang(rowIndex) {
-      var p = (appData.piutang || []).find(function(x) { return x.rowIndex === rowIndex; });
-      if (!p) return;
-
-      openPiutangModal();
-      editingPiutangRowIndex = rowIndex;
-      document.getElementById('piutang-modal-title').innerText = 'Edit Piutang';
-      document.getElementById('p-date').value = p.date || '';
-      document.getElementById('p-invoice').value = p.invoiceNo || '';
-      populatePiutangCustomerDropdowns(p.customer || '');
-
-      var amtInput = document.getElementById('p-amount');
-      if (typeof p.amount === 'number' && !isNaN(p.amount)) {
-        amtInput.value = p.amount.toLocaleString('id-ID');
-        document.getElementById('p-amount-hint').innerText = 'Terbaca: ' + formatRupiah(p.amount);
-      } else {
-        amtInput.value = '';
-      }
-
-      if (isValidDoPhoto(p.invoicePhotoUrl)) {
-        piutangPhotoState.invoice.existingUrl = p.invoicePhotoUrl;
-        updatePiutangPhotoSlotUI('invoice');
-        loadExistingPiutangPhotoIntoSlot('invoice', p.invoicePhotoUrl, rowIndex);
-      }
-      if (isValidDoPhoto(p.sjPhotoUrl)) {
-        piutangPhotoState.sj.existingUrl = p.sjPhotoUrl;
-        updatePiutangPhotoSlotUI('sj');
-        loadExistingPiutangPhotoIntoSlot('sj', p.sjPhotoUrl, rowIndex);
-      }
-    }
-
-    function loadExistingPiutangPhotoIntoSlot(slot, photoUrl, expectedRowIndex) {
-      if (photoUrl.indexOf('data:image/') === 0) {
-        piutangPhotoState[slot].originalDataUrl = photoUrl;
-        piutangPhotoState[slot].editedDataUrl = photoUrl;
-        updatePiutangPhotoSlotUI(slot);
-        return;
-      }
-      google.script.run
-        .withSuccessHandler(function(res) {
-          if (editingPiutangRowIndex !== expectedRowIndex) return;
-          if (piutangPhotoState[slot].cleared || piutangPhotoState[slot].base64) return;
-          if (res && res.dataUrl) {
-            piutangPhotoState[slot].originalDataUrl = res.dataUrl;
-            piutangPhotoState[slot].editedDataUrl = res.dataUrl;
-            updatePiutangPhotoSlotUI(slot);
-          } else {
-            var loadEl = document.getElementById('p-' + slot + '-loading');
-            if (loadEl) loadEl.innerText = 'Pratinjau tidak tersedia (tersimpan di Drive)';
-          }
-        })
-        .withFailureHandler(function() {
-          if (editingPiutangRowIndex !== expectedRowIndex) return;
-          var loadEl = document.getElementById('p-' + slot + '-loading');
-          if (loadEl) loadEl.innerText = 'Gagal memuat pratinjau';
-        })
-        .getPiutangPhotoData(photoUrl);
-    }
-
-    function closePiutangModal() {
-      var modal = document.getElementById('piutang-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function triggerPiutangPhotoUpload(slot) {
-      var input = document.getElementById('p-' + slot + '-file');
-      if (!input) return;
-      input.value = '';
-      input.click();
-    }
-
-    function handlePiutangFileSelect(slot, event) {
-      var file = event.target.files && event.target.files[0];
-      if (!file) return;
-
-      var reader = new FileReader();
-      reader.onload = function(e) {
-        var dataUrl = e.target.result;
-        openPhotoEditor(slot, dataUrl, 'original', 0, { x: 0.04, y: 0.04, w: 0.92, h: 0.92 });
-      };
-      reader.onerror = function() {
-        alert('Gagal membaca file foto.');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function reopenPhotoEditor(slot) {
-      var st = piutangPhotoState[slot];
-      var src = st.originalDataUrl || st.editedDataUrl;
-      if (!src) {
-        alert('Foto sedang dimuat, silakan tunggu sebentar.');
-        return;
-      }
-      openPhotoEditor(slot, src, st.filter || 'original', st.rotation || 0, st.crop || { x: 0.04, y: 0.04, w: 0.92, h: 0.92 });
-    }
-
-    function clearPiutangPhoto(slot) {
-      var hadExisting = Boolean(piutangPhotoState[slot].existingUrl);
-      piutangPhotoState[slot] = createEmptyPhotoSlot();
-      if (hadExisting) {
-        piutangPhotoState[slot].cleared = true;
-      }
-      updatePiutangPhotoSlotUI(slot);
-    }
-
-    function handlePiutangSubmit(e) {
+    window.addEventListener('beforeinstallprompt', function(e) {
       e.preventDefault();
-      var dateVal = document.getElementById('p-date').value;
-      var invoiceVal = document.getElementById('p-invoice').value.trim();
-      var customerVal = document.getElementById('p-customer').value;
-      var amountVal = parseRupiahDigits(document.getElementById('p-amount').value);
-
-      if (!invoiceVal) {
-        alert('Nomor Invoice wajib diisi.');
-        return;
+      deferredPrompt = e;
+      if (!isStandalone && !sessionStorage.getItem('sakira_install_dismissed')) {
+        installTriggerBtn.style.display = 'inline-block';
+        installSub.innerText = 'Pasang ke layar utama untuk akses cepat';
+        installBanner.classList.add('show');
       }
-      if (!customerVal) {
-        alert('Nama Customer wajib dipilih.');
-        return;
-      }
-      if (amountVal === '') {
-        alert('Nilai Piutang wajib diisi.');
-        return;
-      }
+    });
 
-      var saveBtn = document.getElementById('piutang-save-btn');
-      saveBtn.disabled = true;
-      saveBtn.innerText = 'Menyimpan...';
-
-      var payload = {
-        rowIndex: editingPiutangRowIndex,
-        date: dateVal,
-        invoiceNo: invoiceVal,
-        customer: customerVal,
-        amount: amountVal,
-        invoicePhotoBase64: piutangPhotoState.invoice.base64 || '',
-        invoicePhotoMimeType: piutangPhotoState.invoice.mimeType || 'image/jpeg',
-        clearInvoicePhoto: Boolean(piutangPhotoState.invoice.cleared && !piutangPhotoState.invoice.base64),
-        sjPhotoBase64: piutangPhotoState.sj.base64 || '',
-        sjPhotoMimeType: piutangPhotoState.sj.mimeType || 'image/jpeg',
-        clearSjPhoto: Boolean(piutangPhotoState.sj.cleared && !piutangPhotoState.sj.base64)
-      };
-
-      google.script.run
-        .withSuccessHandler(function(res) {
-          appData = res || appData;
-          if (!Array.isArray(appData.piutang)) appData.piutang = [];
-          if (!Array.isArray(appData.piutangCustomers)) appData.piutangCustomers = [];
-          populateDropdowns();
-          saveBtn.disabled = false;
-          saveBtn.innerText = 'Simpan Piutang';
-          closePiutangModal();
-          render();
-        })
-        .withFailureHandler(function(err) {
-          alert('Gagal menyimpan Piutang: ' + (err && err.message ? err.message : err));
-          saveBtn.disabled = false;
-          saveBtn.innerText = 'Simpan Piutang';
-        })
-        .savePiutang(payload);
-    }
-
-    function removePiutang(rowIndex) {
-      if (!confirm('Yakin ingin menghapus data piutang ini?')) return;
-      google.script.run
-        .withSuccessHandler(function(res) {
-          appData = res || appData;
-          populateDropdowns();
-          render();
-        })
-        .withFailureHandler(function(err) {
-          alert('Gagal menghapus Piutang: ' + (err && err.message ? err.message : err));
-        })
-        .deletePiutang(rowIndex);
-    }
-
-    function viewPiutangPhoto(rowIndex, slot) {
-      var p = (appData.piutang || []).find(function(x) { return x.rowIndex === rowIndex; });
-      if (!p) return;
-      var url = slot === 'invoice' ? p.invoicePhotoUrl : p.sjPhotoUrl;
-      if (!url) return;
-
-      viewingPiutangPhotoToken++;
-      var token = viewingPiutangPhotoToken;
-
-      var modal = document.getElementById('piutang-photo-preview-modal');
-      var titleEl = document.getElementById('piutang-preview-title');
-      var subEl = document.getElementById('piutang-preview-subtitle');
-      var loadingEl = document.getElementById('piutang-preview-loading');
-      var imgEl = document.getElementById('piutang-preview-img');
-      var linkEl = document.getElementById('piutang-preview-drive-link');
-
-      titleEl.innerText = slot === 'invoice' ? 'Foto Invoice' : 'Foto Surat Jalan';
-      subEl.innerText = [p.invoiceNo ? 'Inv: ' + p.invoiceNo : '', p.customer || '', p.dateDisplay || ''].filter(Boolean).join(' • ');
-
-      imgEl.classList.add('hidden');
-      imgEl.src = '';
-      loadingEl.classList.remove('hidden');
-      loadingEl.innerText = 'Memuat foto dokumen...';
-
-      if (/^https?:\/\//i.test(url)) {
-        linkEl.href = url;
-        linkEl.classList.remove('hidden');
-      } else {
-        linkEl.classList.add('hidden');
-      }
-
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-
-      if (url.indexOf('data:image/') === 0) {
-        loadingEl.classList.add('hidden');
-        imgEl.src = url;
-        imgEl.classList.remove('hidden');
-        return;
-      }
-
-      google.script.run
-        .withSuccessHandler(function(res) {
-          if (viewingPiutangPhotoToken !== token) return;
-          if (res && res.dataUrl) {
-            loadingEl.classList.add('hidden');
-            imgEl.src = res.dataUrl;
-            imgEl.classList.remove('hidden');
-          } else {
-            loadingEl.innerText = 'Gambar tidak dapat ditampilkan langsung. Silakan klik "Buka Tab Baru".';
-          }
-        })
-        .withFailureHandler(function(err) {
-          if (viewingPiutangPhotoToken !== token) return;
-          loadingEl.innerText = 'Gagal memuat pratinjau: ' + (err && err.message ? err.message : err);
-        })
-        .getPiutangPhotoData(url);
-    }
-
-    function closePiutangPhotoPreview() {
-      viewingPiutangPhotoToken++;
-      var modal = document.getElementById('piutang-photo-preview-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    // ========================================================================
-    // EDITOR FOTO: CROPPING INTERAKTIF + FILTER (FOTO ASLI / DOKUMEN / B&W)
-    // ========================================================================
-
-    function openPhotoEditor(slot, dataUrl, initialFilter, initialRotation, initialCrop) {
-      var img = new Image();
-      img.onload = function() {
-        photoEditorState.slot = slot;
-        photoEditorState.sourceImg = img;
-        photoEditorState.sourceDataUrl = dataUrl;
-        photoEditorState.rotation = ((initialRotation || 0) % 360 + 360) % 360;
-        photoEditorState.filter = initialFilter || 'original';
-        photoEditorState.crop = initialCrop
-          ? { x: initialCrop.x, y: initialCrop.y, w: initialCrop.w, h: initialCrop.h }
-          : { x: 0.04, y: 0.04, w: 0.92, h: 0.92 };
-        photoEditorState.dragging = null;
-
-        document.getElementById('editor-modal-title').innerText =
-          slot === 'invoice' ? 'Edit & Crop Foto Invoice' : 'Edit & Crop Foto Surat Jalan';
-
-        updateFilterButtonsUI();
-
-        var modal = document.getElementById('photo-editor-modal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-
-        rebuildEditorPreviewCanvas();
-        if (typeof requestAnimationFrame === 'function') {
-          requestAnimationFrame(drawPhotoEditorCanvas);
-        }
-      };
-      img.onerror = function() {
-        alert('File gambar tidak valid.');
-      };
-      img.src = dataUrl;
-    }
-
-    function closePhotoEditor() {
-      var modal = document.getElementById('photo-editor-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      photoEditorState.dragging = null;
-    }
-
-    function updateFilterButtonsUI() {
-      ['original', 'document', 'bw'].forEach(function(mode) {
-        var btn = document.getElementById('filter-btn-' + mode);
-        if (!btn) return;
-        var active = photoEditorState.filter === mode;
-        btn.className = active
-          ? 'px-2 py-2 rounded-xl text-[11px] sm:text-xs font-bold border transition bg-[#C1232B] text-white border-[#C1232B]'
-          : 'px-2 py-2 rounded-xl text-[11px] sm:text-xs font-bold border transition bg-zinc-800 text-zinc-200 border-zinc-700 hover:bg-zinc-700';
+    installTriggerBtn.addEventListener('click', function() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function() {
+        deferredPrompt = null;
+        installBanner.classList.remove('show');
       });
-    }
+    });
 
-    function setEditorFilter(mode) {
-      photoEditorState.filter = mode;
-      updateFilterButtonsUI();
-      rebuildEditorPreviewCanvas();
-    }
+    installDismissBtn.addEventListener('click', function() {
+      sessionStorage.setItem('sakira_install_dismissed', '1');
+      installBanner.classList.remove('show');
+    });
 
-    function rotateEditorImage(deltaDeg) {
-      photoEditorState.rotation = ((photoEditorState.rotation + deltaDeg) % 360 + 360) % 360;
-      photoEditorState.crop = { x: 0.04, y: 0.04, w: 0.92, h: 0.92 };
-      rebuildEditorPreviewCanvas();
-    }
+    window.addEventListener('appinstalled', function() {
+      installBanner.classList.remove('show');
+    });
 
-    function resetEditorCrop() {
-      photoEditorState.crop = { x: 0, y: 0, w: 1, h: 1 };
-      drawPhotoEditorCanvas();
-    }
-
-    function renderRotatedCanvas(img, rotationDeg, maxDim) {
-      var srcW = img.naturalWidth || img.width;
-      var srcH = img.naturalHeight || img.height;
-      var swap = (rotationDeg === 90 || rotationDeg === 270);
-      var outW = swap ? srcH : srcW;
-      var outH = swap ? srcW : srcH;
-
-      var scale = 1;
-      if (maxDim && (outW > maxDim || outH > maxDim)) {
-        scale = Math.min(maxDim / outW, maxDim / outH);
-        outW = Math.max(1, Math.round(outW * scale));
-        outH = Math.max(1, Math.round(outH * scale));
-      }
-
-      var c = document.createElement('canvas');
-      c.width = outW;
-      c.height = outH;
-      var ctx = c.getContext('2d');
-      ctx.save();
-      ctx.translate(outW / 2, outH / 2);
-      ctx.rotate((rotationDeg * Math.PI) / 180);
-      var drawW = swap ? outH : outW;
-      var drawH = swap ? outW : outH;
-      ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
-      ctx.restore();
-      return c;
-    }
-
-    // Integral image (Summed Area Table) untuk filter Dokumen & Black & White adaptif (bebas bayangan)
-    function applyDocumentFilterToCanvas(canvas, mode) {
-      if (mode === 'original') return;
-      var w = canvas.width;
-      var h = canvas.height;
-      var ctx = canvas.getContext('2d');
-      var imgData = ctx.getImageData(0, 0, w, h);
-      var data = imgData.data;
-      var total = w * h;
-
-      // Bangun grayscale & integral image
-      var gray = new Uint8Array(total);
-      var integral = new Uint32Array(total);
-
-      for (var y = 0; y < h; y++) {
-        var rowSum = 0;
-        var rowOffset = y * w;
-        var prevRowOffset = (y - 1) * w;
-        for (var x = 0; x < w; x++) {
-          var idx = rowOffset + x;
-          var p = idx * 4;
-          var lum = (data[p] * 77 + data[p + 1] * 150 + data[p + 2] * 29) >> 8;
-          gray[idx] = lum;
-          rowSum += lum;
-          integral[idx] = y > 0 ? integral[prevRowOffset + x] + rowSum : rowSum;
-        }
-      }
-
-      var radius = Math.max(12, Math.round(Math.min(w, h) / 26));
-
-      if (mode === 'bw') {
-        // Black & White adaptif kontras tinggi dengan transisi halus agar teks kecil tetap tajam
-        for (var y2 = 0; y2 < h; y2++) {
-          var yMin = Math.max(0, y2 - radius);
-          var yMax = Math.min(h - 1, y2 + radius);
-          var rowOff = y2 * w;
-          for (var x2 = 0; x2 < w; x2++) {
-            var xMin = Math.max(0, x2 - radius);
-            var xMax = Math.min(w - 1, x2 + radius);
-            var area = (xMax - xMin + 1) * (yMax - yMin + 1);
-
-            var sum = integral[yMax * w + xMax];
-            if (xMin > 0) sum -= integral[yMax * w + (xMin - 1)];
-            if (yMin > 0) sum -= integral[(yMin - 1) * w + xMax];
-            if (xMin > 0 && yMin > 0) sum += integral[(yMin - 1) * w + (xMin - 1)];
-
-            var localMean = sum / area;
-            var idx2 = rowOff + x2;
-            var g = gray[idx2];
-
-            var outVal;
-            if (g < 48) {
-              outVal = 0;
-            } else {
-              var hi = localMean - 5;
-              var lo = localMean - 26;
-              if (g >= hi) {
-                outVal = 255;
-              } else if (g <= lo) {
-                outVal = 0;
-              } else {
-                var t = (g - lo) / (hi - lo);
-                outVal = Math.round(t * t * 255);
-              }
-            }
-
-            var p2 = idx2 * 4;
-            data[p2] = outVal;
-            data[p2 + 1] = outVal;
-            data[p2 + 2] = outVal;
-          }
-        }
-      } else if (mode === 'document') {
-        // Mode Dokumen: ratakan pencahayaan, putihkan latar kertas, jaga warna stempel & tulisan tetap jelas
-        for (var y3 = 0; y3 < h; y3++) {
-          var yMin3 = Math.max(0, y3 - radius);
-          var yMax3 = Math.min(h - 1, y3 + radius);
-          var rowOff3 = y3 * w;
-          for (var x3 = 0; x3 < w; x3++) {
-            var xMin3 = Math.max(0, x3 - radius);
-            var xMax3 = Math.min(w - 1, x3 + radius);
-            var area3 = (xMax3 - xMin3 + 1) * (yMax3 - yMin3 + 1);
-
-            var sum3 = integral[yMax3 * w + xMax3];
-            if (xMin3 > 0) sum3 -= integral[yMax3 * w + (xMin3 - 1)];
-            if (yMin3 > 0) sum3 -= integral[(yMin3 - 1) * w + xMax3];
-            if (xMin3 > 0 && yMin3 > 0) sum3 += integral[(yMin3 - 1) * w + (xMin3 - 1)];
-
-            var localMean3 = Math.max(70, sum3 / area3);
-            var idx3 = rowOff3 + x3;
-            var g3 = gray[idx3];
-            var p3 = idx3 * 4;
-            var r = data[p3];
-            var gr = data[p3 + 1];
-            var b = data[p3 + 2];
-
-            // Deteksi saturasi warna (misal stempel biru/merah atau logo berwarna)
-            var maxC = Math.max(r, gr, b);
-            var minC = Math.min(r, gr, b);
-            var chroma = maxC - minC;
-
-            // Normalisasi iluminasi kertas ke putih
-            var gain = Math.min(2.35, 248 / localMean3);
-            var nr = Math.min(255, r * gain);
-            var ng = Math.min(255, gr * gain);
-            var nb = Math.min(255, b * gain);
-
-            // Jika latar kertas (dekat atau di atas rata-rata lokal & rendah saturasi), dorong mulus ke putih bersih
-            var diffFromBg = localMean3 - g3;
-            if (diffFromBg < 10 && chroma < 28) {
-              var whiteBlend = Math.min(1, Math.max(0, (10 - diffFromBg) / 14));
-              nr = nr + (255 - nr) * whiteBlend;
-              ng = ng + (255 - ng) * whiteBlend;
-              nb = nb + (255 - nb) * whiteBlend;
-            } else {
-              // Pertajam kontras teks & sedikit naikkan saturasi agar stempel lebih tegas
-              var avg = (nr + ng + nb) / 3;
-              var sat = 1.18;
-              nr = avg + (nr - avg) * sat;
-              ng = avg + (ng - avg) * sat;
-              nb = avg + (nb - avg) * sat;
-
-              var contrast = 1.18;
-              nr = (nr - 128) * contrast + 128;
-              ng = (ng - 128) * contrast + 128;
-              nb = (nb - 128) * contrast + 128;
-            }
-
-            data[p3] = Math.max(0, Math.min(255, Math.round(nr)));
-            data[p3 + 1] = Math.max(0, Math.min(255, Math.round(ng)));
-            data[p3 + 2] = Math.max(0, Math.min(255, Math.round(nb)));
-          }
-        }
-      }
-
-      ctx.putImageData(imgData, 0, 0);
-    }
-
-    function rebuildEditorPreviewCanvas() {
-      if (!photoEditorState.sourceImg) return;
-      var preview = renderRotatedCanvas(photoEditorState.sourceImg, photoEditorState.rotation, 820);
-      applyDocumentFilterToCanvas(preview, photoEditorState.filter);
-      photoEditorState.previewCanvas = preview;
-      drawPhotoEditorCanvas();
-    }
-
-    function drawPhotoEditorCanvas() {
-      var preview = photoEditorState.previewCanvas;
-      var canvas = document.getElementById('photo-editor-canvas');
-      var stage = document.getElementById('photo-editor-stage');
-      if (!preview || !canvas || !stage) return;
-
-      var maxW = Math.max(240, stage.clientWidth - 20);
-      var maxH = Math.max(220, stage.clientHeight - 20);
-      var scale = Math.min(maxW / preview.width, maxH / preview.height, 1);
-      var dispW = Math.max(120, Math.round(preview.width * scale));
-      var dispH = Math.max(120, Math.round(preview.height * scale));
-
-      var dpr = window.devicePixelRatio || 1;
-      canvas.style.width = dispW + 'px';
-      canvas.style.height = dispH + 'px';
-      canvas.width = Math.round(dispW * dpr);
-      canvas.height = Math.round(dispH * dpr);
-      photoEditorState.displayScale = dispW / preview.width;
-
-      var ctx = canvas.getContext('2d');
-      ctx.save();
-      ctx.scale(dpr, dpr);
-
-      // Gambar foto hasil filter
-      ctx.drawImage(preview, 0, 0, dispW, dispH);
-
-      var crop = photoEditorState.crop;
-      var cx = crop.x * dispW;
-      var cy = crop.y * dispH;
-      var cw = crop.w * dispW;
-      var ch = crop.h * dispH;
-
-      // Overlay gelap di luar area crop
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.56)';
-      ctx.fillRect(0, 0, dispW, cy);
-      ctx.fillRect(0, cy + ch, dispW, dispH - (cy + ch));
-      ctx.fillRect(0, cy, cx, ch);
-      ctx.fillRect(cx + cw, cy, dispW - (cx + cw), ch);
-
-      // Grid 3x3 di dalam area crop
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(cx + cw / 3, cy);
-      ctx.lineTo(cx + cw / 3, cy + ch);
-      ctx.moveTo(cx + (2 * cw) / 3, cy);
-      ctx.lineTo(cx + (2 * cw) / 3, cy + ch);
-      ctx.moveTo(cx, cy + ch / 3);
-      ctx.lineTo(cx + cw, cy + ch / 3);
-      ctx.moveTo(cx, cy + (2 * ch) / 3);
-      ctx.lineTo(cx + cw, cy + (2 * ch) / 3);
-      ctx.stroke();
-
-      // Garis tepi crop
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(cx, cy, cw, ch);
-
-      // Handle sudut (L-bracket merah-putih agar sangat jelas & mudah disentuh)
-      var hLen = Math.min(20, cw * 0.25, ch * 0.25);
-      ctx.strokeStyle = '#C1232B';
-      ctx.lineWidth = 4;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      // Top-Left
-      ctx.moveTo(cx, cy + hLen); ctx.lineTo(cx, cy); ctx.lineTo(cx + hLen, cy);
-      // Top-Right
-      ctx.moveTo(cx + cw - hLen, cy); ctx.lineTo(cx + cw, cy); ctx.lineTo(cx + cw, cy + hLen);
-      // Bottom-Left
-      ctx.moveTo(cx, cy + ch - hLen); ctx.lineTo(cx, cy + ch); ctx.lineTo(cx + hLen, cy + ch);
-      // Bottom-Right
-      ctx.moveTo(cx + cw - hLen, cy + ch); ctx.lineTo(cx + cw, cy + ch); ctx.lineTo(cx + cw, cy + ch - hLen);
-      ctx.stroke();
-
-      // Titik handle sudut putih
-      var corners = [
-        [cx, cy],
-        [cx + cw, cy],
-        [cx, cy + ch],
-        [cx + cw, cy + ch]
-      ];
-      corners.forEach(function(pt) {
-        ctx.beginPath();
-        ctx.arc(pt[0], pt[1], 5.5, 0, Math.PI * 2);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = '#C1232B';
-        ctx.stroke();
-      });
-
-      ctx.restore();
-    }
-
-    function getCanvasPointerPos(e) {
-      var canvas = document.getElementById('photo-editor-canvas');
-      var rect = canvas.getBoundingClientRect();
-      return {
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
-        w: rect.width,
-        h: rect.height
-      };
-    }
-
-    function hitTestCropHandle(pos) {
-      var crop = photoEditorState.crop;
-      var cx = crop.x * pos.w;
-      var cy = crop.y * pos.h;
-      var cw = crop.w * pos.w;
-      var ch = crop.h * pos.h;
-      var r = 24; // radius sentuh besar agar nyaman di HP
-
-      if (Math.hypot(pos.x - cx, pos.y - cy) <= r) return 'tl';
-      if (Math.hypot(pos.x - (cx + cw), pos.y - cy) <= r) return 'tr';
-      if (Math.hypot(pos.x - cx, pos.y - (cy + ch)) <= r) return 'bl';
-      if (Math.hypot(pos.x - (cx + cw), pos.y - (cy + ch)) <= r) return 'br';
-
-      var edgeTol = 14;
-      if (pos.x >= cx && pos.x <= cx + cw && Math.abs(pos.y - cy) <= edgeTol) return 't';
-      if (pos.x >= cx && pos.x <= cx + cw && Math.abs(pos.y - (cy + ch)) <= edgeTol) return 'b';
-      if (pos.y >= cy && pos.y <= cy + ch && Math.abs(pos.x - cx) <= edgeTol) return 'l';
-      if (pos.y >= cy && pos.y <= cy + ch && Math.abs(pos.x - (cx + cw)) <= edgeTol) return 'r';
-
-      if (pos.x >= cx && pos.x <= cx + cw && pos.y >= cy && pos.y <= cy + ch) return 'move';
-      return null;
-    }
-
-    (function initPhotoEditorPointerEvents() {
-      var canvas = document.getElementById('photo-editor-canvas');
-      if (!canvas) return;
-
-      canvas.addEventListener('pointerdown', function(e) {
-        if (!photoEditorState.previewCanvas) return;
-        var pos = getCanvasPointerPos(e);
-        var hit = hitTestCropHandle(pos);
-        if (!hit) return;
-        e.preventDefault();
-        if (canvas.setPointerCapture) {
-          try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
-        }
-        photoEditorState.dragging = hit;
-        photoEditorState.dragStartPt = pos;
-        photoEditorState.dragStartCrop = {
-          x: photoEditorState.crop.x,
-          y: photoEditorState.crop.y,
-          w: photoEditorState.crop.w,
-          h: photoEditorState.crop.h
-        };
-      });
-
-      canvas.addEventListener('pointermove', function(e) {
-        if (!photoEditorState.previewCanvas) return;
-        var pos = getCanvasPointerPos(e);
-        if (!photoEditorState.dragging) {
-          var hover = hitTestCropHandle(pos);
-          var cursors = {
-            tl: 'nwse-resize', br: 'nwse-resize',
-            tr: 'nesw-resize', bl: 'nesw-resize',
-            t: 'ns-resize', b: 'ns-resize',
-            l: 'ew-resize', r: 'ew-resize',
-            move: 'move'
-          };
-          canvas.style.cursor = cursors[hover] || 'default';
-          return;
-        }
-
-        e.preventDefault();
-        var dx = (pos.x - photoEditorState.dragStartPt.x) / pos.w;
-        var dy = (pos.y - photoEditorState.dragStartPt.y) / pos.h;
-        var sc = photoEditorState.dragStartCrop;
-        var minSize = 0.08;
-        var mode = photoEditorState.dragging;
-
-        var left = sc.x;
-        var top = sc.y;
-        var right = sc.x + sc.w;
-        var bottom = sc.y + sc.h;
-
-        if (mode === 'move') {
-          var nx = Math.max(0, Math.min(1 - sc.w, sc.x + dx));
-          var ny = Math.max(0, Math.min(1 - sc.h, sc.y + dy));
-          photoEditorState.crop = { x: nx, y: ny, w: sc.w, h: sc.h };
-        } else {
-          if (mode === 'tl' || mode === 'bl' || mode === 'l') {
-            left = Math.max(0, Math.min(right - minSize, sc.x + dx));
-          }
-          if (mode === 'tr' || mode === 'br' || mode === 'r') {
-            right = Math.min(1, Math.max(left + minSize, sc.x + sc.w + dx));
-          }
-          if (mode === 'tl' || mode === 'tr' || mode === 't') {
-            top = Math.max(0, Math.min(bottom - minSize, sc.y + dy));
-          }
-          if (mode === 'bl' || mode === 'br' || mode === 'b') {
-            bottom = Math.min(1, Math.max(top + minSize, sc.y + sc.h + dy));
-          }
-          photoEditorState.crop = {
-            x: left,
-            y: top,
-            w: right - left,
-            h: bottom - top
-          };
-        }
-
-        drawPhotoEditorCanvas();
-      });
-
-      var endDrag = function(e) {
-        if (photoEditorState.dragging) {
-          photoEditorState.dragging = null;
-          if (canvas.releasePointerCapture && e && e.pointerId !== undefined) {
-            try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
-          }
-        }
-      };
-      canvas.addEventListener('pointerup', endDrag);
-      canvas.addEventListener('pointercancel', endDrag);
-
-      window.addEventListener('resize', function() {
-        var modal = document.getElementById('photo-editor-modal');
-        if (modal && !modal.classList.contains('hidden')) {
-          drawPhotoEditorCanvas();
-        }
-      });
-    })();
-
-    function applyPhotoEditor() {
-      if (!photoEditorState.sourceImg || !photoEditorState.slot) return;
-      var applyBtn = document.getElementById('editor-apply-btn');
-      applyBtn.disabled = true;
-      applyBtn.innerText = 'Memproses...';
-
+    // Tips Install khusus Safari iOS
+    var isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    if (isIos && !isStandalone && !sessionStorage.getItem('sakira_install_dismissed')) {
       setTimeout(function() {
-        try {
-          var fullRotated = renderRotatedCanvas(photoEditorState.sourceImg, photoEditorState.rotation, 1600);
-          var crop = photoEditorState.crop;
-          var sx = Math.max(0, Math.round(crop.x * fullRotated.width));
-          var sy = Math.max(0, Math.round(crop.y * fullRotated.height));
-          var sw = Math.max(10, Math.min(fullRotated.width - sx, Math.round(crop.w * fullRotated.width)));
-          var sh = Math.max(10, Math.min(fullRotated.height - sy, Math.round(crop.h * fullRotated.height)));
-
-          var outCanvas = document.createElement('canvas');
-          outCanvas.width = sw;
-          outCanvas.height = sh;
-          var outCtx = outCanvas.getContext('2d');
-          outCtx.drawImage(fullRotated, sx, sy, sw, sh, 0, 0, sw, sh);
-
-          applyDocumentFilterToCanvas(outCanvas, photoEditorState.filter);
-
-          var dataUrl = outCanvas.toDataURL('image/jpeg', 0.84);
-          var base64 = dataUrl.split(',')[1] || '';
-
-          var slot = photoEditorState.slot;
-          piutangPhotoState[slot].originalDataUrl = photoEditorState.sourceDataUrl;
-          piutangPhotoState[slot].editedDataUrl = dataUrl;
-          piutangPhotoState[slot].base64 = base64;
-          piutangPhotoState[slot].mimeType = 'image/jpeg';
-          piutangPhotoState[slot].filter = photoEditorState.filter;
-          piutangPhotoState[slot].rotation = photoEditorState.rotation;
-          piutangPhotoState[slot].crop = { x: crop.x, y: crop.y, w: crop.w, h: crop.h };
-          piutangPhotoState[slot].cleared = false;
-
-          updatePiutangPhotoSlotUI(slot);
-          closePhotoEditor();
-        } catch (err) {
-          alert('Gagal memproses foto: ' + (err && err.message ? err.message : err));
-        } finally {
-          applyBtn.disabled = false;
-          applyBtn.innerText = 'Terapkan Foto';
-        }
-      }, 20);
+        installTriggerBtn.style.display = 'none';
+        installSub.innerText = 'Ketuk ikon Bagikan lalu "Tambahkan ke Layar Utama"';
+        installBanner.classList.add('show');
+      }, 2500);
     }
 
-    // ========================================================================
-    // DELIVERY ORDER (DO) FOTO & EXISTING FUNCTIONS
-    // ========================================================================
-
-    function triggerUploadDo(rowIndex) {
-      uploadingDoRowIndex = rowIndex;
-      var input = document.getElementById('do-file-input');
-      input.value = '';
-      input.click();
-    }
-
-    function compressImageFile(file, maxDim, quality, callback) {
-      var reader = new FileReader();
-      reader.onload = function(e) {
-        var img = new Image();
-        img.onload = function() {
-          var w = img.width;
-          var h = img.height;
-          if (w > maxDim || h > maxDim) {
-            if (w > h) {
-              h = Math.round((h * maxDim) / w);
-              w = maxDim;
-            } else {
-              w = Math.round((w * maxDim) / h);
-              h = maxDim;
-            }
-          }
-          var canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          var ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
-          var dataUrl = canvas.toDataURL('image/jpeg', quality);
-          var parts = dataUrl.split(',');
-          var base64 = parts[1] || '';
-          callback(null, {
-            base64: base64,
-            mimeType: 'image/jpeg',
-            dataUrl: dataUrl
-          });
-        };
-        img.onerror = function() {
-          callback(new Error('File bukan gambar yang valid.'));
-        };
-        img.src = e.target.result;
-      };
-      reader.onerror = function() {
-        callback(new Error('Gagal membaca file gambar.'));
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function handleDoFileSelected(event) {
-      var file = event.target.files && event.target.files[0];
-      if (!file || !uploadingDoRowIndex) return;
-
-      var rowIndex = uploadingDoRowIndex;
-      var s = (appData.shipments || []).find(function(x) { return x.rowIndex === rowIndex; });
-      if (!s) return;
-
-      var btn = document.getElementById('do-btn-' + rowIndex);
-      var origHtml = btn ? btn.innerHTML : '';
-      if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = '<span>Mengunggah...</span>';
-      }
-
-      compressImageFile(file, 1600, 0.82, function(err, compressed) {
-        if (err) {
-          alert(err.message);
-          if (btn) {
-            btn.disabled = false;
-            btn.innerHTML = origHtml;
-          }
-          return;
-        }
-
-        var payload = {
-          rowIndex: rowIndex,
-          po: s.po || '',
-          sj: s.sj || '',
-          customer: s.customer || '',
-          fileName: file.name || ('DO_' + (s.sj || s.po || rowIndex) + '.jpg'),
-          mimeType: compressed.mimeType,
-          base64: compressed.base64
-        };
-
-        google.script.run
-          .withSuccessHandler(function(res) {
-            if (res && res.appData) {
-              appData = res.appData;
-            } else if (res && res.doPhotoUrl) {
-              s.doPhotoUrl = res.doPhotoUrl;
-            }
-            render();
-            if (viewingDoRowIndex === rowIndex) {
-              viewDoPhoto(rowIndex);
-            }
-          })
-          .withFailureHandler(function(uploadErr) {
-            alert('Gagal mengunggah foto DO: ' + (uploadErr && uploadErr.message ? uploadErr.message : uploadErr));
-            if (btn) {
-              btn.disabled = false;
-              btn.innerHTML = origHtml;
-            }
-          })
-          .uploadDeliveryOrderPhoto(payload);
-      });
-    }
-
-    function viewDoPhoto(rowIndex) {
-      var s = (appData.shipments || []).find(function(x) { return x.rowIndex === rowIndex; });
-      if (!s || !s.doPhotoUrl) return;
-
-      viewingDoRowIndex = rowIndex;
-      var modal = document.getElementById('do-preview-modal');
-      var titleEl = document.getElementById('do-modal-title');
-      var subEl = document.getElementById('do-modal-subtitle');
-      var loadingEl = document.getElementById('do-image-loading');
-      var imgEl = document.getElementById('do-preview-img');
-      var linkEl = document.getElementById('do-open-drive-link');
-
-      titleEl.innerText = 'Foto Delivery Order (DO)';
-      subEl.innerText = [s.sj ? 'SJ: ' + s.sj : '', s.po ? 'PO: ' + s.po : '', s.customer || ''].filter(Boolean).join(' • ');
-
-      imgEl.classList.add('hidden');
-      imgEl.src = '';
-      loadingEl.classList.remove('hidden');
-      loadingEl.innerText = 'Memuat foto Delivery Order...';
-
-      if (/^https?:\/\//i.test(s.doPhotoUrl)) {
-        linkEl.href = s.doPhotoUrl;
-        linkEl.classList.remove('hidden');
-      } else {
-        linkEl.classList.add('hidden');
-      }
-
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-
-      if (s.doPhotoUrl.indexOf('data:image/') === 0) {
-        loadingEl.classList.add('hidden');
-        imgEl.src = s.doPhotoUrl;
-        imgEl.classList.remove('hidden');
-        return;
-      }
-
-      google.script.run
-        .withSuccessHandler(function(res) {
-          if (viewingDoRowIndex !== rowIndex) return;
-          if (res && res.dataUrl) {
-            loadingEl.classList.add('hidden');
-            imgEl.src = res.dataUrl;
-            imgEl.classList.remove('hidden');
-          } else {
-            loadingEl.innerText = 'Gambar tidak dapat ditampilkan langsung. Silakan klik "Buka Tab Baru".';
-          }
-        })
-        .withFailureHandler(function(err) {
-          if (viewingDoRowIndex !== rowIndex) return;
-          loadingEl.innerText = 'Gagal memuat pratinjau: ' + (err && err.message ? err.message : err);
-        })
-        .getDeliveryOrderPhotoData(s.doPhotoUrl);
-    }
-
-    function closeDoModal() {
-      viewingDoRowIndex = null;
-      var modal = document.getElementById('do-preview-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function replaceDoFromModal() {
-      if (!viewingDoRowIndex) return;
-      triggerUploadDo(viewingDoRowIndex);
-    }
-
-    function deleteDoFromModal() {
-      if (!viewingDoRowIndex) return;
-      if (!confirm('Hapus foto Delivery Order (DO) dari data PO ini?')) return;
-
-      var rowIndex = viewingDoRowIndex;
-      var delBtn = document.getElementById('do-delete-btn');
-      delBtn.disabled = true;
-      delBtn.innerText = 'Menghapus...';
-
-      google.script.run
-        .withSuccessHandler(function(res) {
-          delBtn.disabled = false;
-          delBtn.innerText = 'Hapus Foto';
-          appData = res || appData;
-          closeDoModal();
-          render();
-        })
-        .withFailureHandler(function(err) {
-          delBtn.disabled = false;
-          delBtn.innerText = 'Hapus Foto';
-          alert('Gagal menghapus foto DO: ' + (err && err.message ? err.message : err));
-        })
-        .deleteDeliveryOrderPhoto(rowIndex);
-    }
-
-    function exportPurchaseOrderPdf(rowIndex) {
-      var s = (appData.shipments || []).find(function(x) { return x.rowIndex === rowIndex; });
-      if (!s) return;
-
-      var btn = document.getElementById('po-pdf-btn-' + rowIndex);
-      var originalText = btn ? btn.innerText : 'PDF';
-      if (btn) {
-        btn.disabled = true;
-        btn.innerText = '...';
-      }
-
-      try {
-        var relatedItems = s.po
-          ? (appData.shipments || [])
-              .filter(function(x) { return x.po === s.po; })
-              .sort(function(a, b) { return a.rowIndex - b.rowIndex; })
-          : [s];
-
-        var primary = relatedItems[0] || s;
-
-        var payload = {
-          po: primary.po || '',
-          date: primary.date || '',
-          dateDisplay: primary.dateDisplay || '',
-          supplier: primary.supplier || s.supplier || '',
-          customer: primary.customer || s.customer || '',
-          address: primary.address || s.address || '',
-          cp: primary.cp || s.cp || '',
-          customerType: primary.customerType || s.customerType || '',
-          items: relatedItems.map(function(it) {
-            return {
-              item: it.item || '',
-              expectedShipDate: it.expectedShipDate || '',
-              expectedShipDateDisplay: it.expectedShipDateDisplay || '',
-              qty: it.qty,
-              qtyDisplay: it.qtyDisplay || '',
-              unitPrice: it.unitPrice,
-              shipmentMark: it.shipmentMark || '',
-              endMark: it.endMark || ''
-            };
-          })
-        };
-
-        google.script.run
-          .withSuccessHandler(function(res) {
-            var link = document.createElement('a');
-            link.href = 'data:application/pdf;base64,' + res.base64;
-            link.download = res.fileName;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-
-            if (btn) {
-              btn.disabled = false;
-              btn.innerText = originalText;
-            }
-          })
-          .withFailureHandler(function(err) {
-            alert('Gagal mengekspor PDF PO: ' + (err && err.message ? err.message : err));
-            if (btn) {
-              btn.disabled = false;
-              btn.innerText = originalText;
-            }
-          })
-          .generatePurchaseOrderPdfA4(payload);
-      } catch (err) {
-        alert('Error saat menyiapkan PDF PO: ' + (err && err.message ? err.message : err));
-        if (btn) {
-          btn.disabled = false;
-          btn.innerText = originalText;
-        }
-      }
-    }
-
-    function matchesPoAndSj(s, selectedPo, selectedSj) {
-      if (!selectedPo || s.po !== selectedPo) return false;
-      if (!selectedSj || selectedSj === '__ALL__') return true;
-      if (selectedSj === '__EMPTY__') return !s.sj;
-      return s.sj === selectedSj;
-    }
-
-    function populateSuratJalanPoDropdown(preferredPo, preferredSj) {
-      var sjSelect = document.getElementById('sj-select');
-      var poList = [];
-      var poSeen = {};
-
-      (appData.shipments || []).forEach(function(s) {
-        if (s.po && !poSeen[s.po]) {
-          poSeen[s.po] = true;
-          poList.push(s.po);
-        }
-      });
-
-      if (poList.length === 0) {
-        sjSelect.innerHTML = '<option value="">-- Tidak ada PO --</option>';
-        sjSelect.value = '';
-        populateSjNumberDropdown('', '');
-        return;
-      }
-
-      sjSelect.innerHTML = poList.map(function(poCode) {
-        var esc = escapeHtml(poCode);
-        return '<option value="' + esc + '">' + esc + '</option>';
-      }).join('');
-
-      var resolvedPreferredSj = preferredSj;
-      if (preferredPo && poSeen[preferredPo]) {
-        sjSelect.value = preferredPo;
-      } else if (appData.suratJalan && appData.suratJalan.noPoSj) {
-        if (poSeen[appData.suratJalan.noPoSj]) {
-          sjSelect.value = appData.suratJalan.noPoSj;
-        } else {
-          var sjMatch = (appData.shipments || []).find(function(s) { return s.sj === appData.suratJalan.noPoSj; });
-          if (sjMatch && sjMatch.po && poSeen[sjMatch.po]) {
-            sjSelect.value = sjMatch.po;
-            if (!resolvedPreferredSj) resolvedPreferredSj = sjMatch.sj;
-          }
-        }
-      }
-
-      populateSjNumberDropdown(sjSelect.value, resolvedPreferredSj);
-    }
-
-    function populateSjNumberDropdown(selectedPo, preferredSj) {
-      var sjNoSelect = document.getElementById('sj-no-select');
-      currentSjGroups = [];
-
-      if (!selectedPo) {
-        sjNoSelect.innerHTML = '<option value="">-- Tidak ada SJ --</option>';
-        renderSjQuickPills();
-        return;
-      }
-
-      var rows = (appData.shipments || [])
-        .filter(function(s) { return s.po === selectedPo; })
-        .sort(function(a, b) { return a.rowIndex - b.rowIndex; });
-
-      var groupMap = {};
-      rows.forEach(function(r) {
-        var key = r.sj || '__EMPTY__';
-        if (!groupMap[key]) {
-          groupMap[key] = {
-            value: key,
-            label: r.sj || '(Tanpa No SJ)',
-            totalQty: 0,
-            allTerkirim: true,
-            count: 0
-          };
-          currentSjGroups.push(groupMap[key]);
-        }
-        var g = groupMap[key];
-        if (typeof r.qty === 'number' && !isNaN(r.qty)) g.totalQty += r.qty;
-        if (r.status !== 'Terkirim') g.allTerkirim = false;
-        g.count += 1;
-      });
-
-      var opts = currentSjGroups.map(function(g) {
-        var qtyTxt = g.totalQty > 0 ? ' (' + g.totalQty.toLocaleString('id-ID') + ' Pcs)' : '';
-        return '<option value="' + escapeHtml(g.value) + '">' + escapeHtml(g.label + qtyTxt) + '</option>';
-      });
-
-      if (currentSjGroups.length > 1) {
-        opts.push('<option value="__ALL__">Semua SJ Gabungan (' + currentSjGroups.length + ' SJ)</option>');
-      }
-
-      sjNoSelect.innerHTML = opts.join('');
-
-      if (preferredSj && (groupMap[preferredSj] || (preferredSj === '__ALL__' && currentSjGroups.length > 1))) {
-        sjNoSelect.value = preferredSj;
-      } else if (currentSjGroups.length > 0) {
-        sjNoSelect.value = currentSjGroups[0].value;
-      }
-
-      renderSjQuickPills();
-    }
-
-    function renderSjQuickPills() {
-      var pillsEl = document.getElementById('sj-quick-pills');
-      var selectedPo = document.getElementById('sj-select').value;
-      var selectedSj = document.getElementById('sj-no-select').value;
-
-      if (currentSjGroups.length <= 1) {
-        pillsEl.classList.add('hidden');
-        pillsEl.classList.remove('flex');
-        pillsEl.innerHTML = '';
-        return;
-      }
-
-      pillsEl.classList.remove('hidden');
-      pillsEl.classList.add('flex');
-
-      var parts = ['<span class="text-[10px] sm:text-[11px] font-semibold text-zinc-500 mr-1">Pengiriman ' + escapeHtml(selectedPo) + ' (' + currentSjGroups.length + ' SJ):</span>'];
-      currentSjGroups.forEach(function(g, idx) {
-        var isActive = selectedSj === g.value;
-        var dotCls = g.allTerkirim ? 'bg-green-500' : 'bg-amber-500';
-        var btnCls = isActive
-          ? 'bg-[#C1232B] text-white border-[#C1232B]'
-          : 'bg-zinc-50 text-zinc-700 border-zinc-200 hover:bg-zinc-100';
-        var qtyBadge = g.totalQty > 0 ? ' - ' + g.totalQty.toLocaleString('id-ID') + ' Pcs' : '';
-        parts.push(
-          '<button type="button" onclick="selectSjQuickByIndex(' + idx + ')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-semibold border transition ' + btnCls + '">' +
-            '<span class="w-1.5 h-1.5 rounded-full ' + (isActive ? 'bg-white' : dotCls) + '"></span>' +
-            '<span>' + escapeHtml(g.label + qtyBadge) + '</span>' +
-          '</button>'
-        );
-      });
-
-      pillsEl.innerHTML = parts.join('');
-    }
-
-    function selectSjQuickByIndex(idx) {
-      var g = currentSjGroups[idx];
-      if (!g) return;
-      document.getElementById('sj-no-select').value = g.value;
-      onSuratJalanNoChange();
-    }
-
-    function openSuratJalanForRow(rowIndex) {
-      var s = (appData.shipments || []).find(function(x) { return x.rowIndex === rowIndex; });
-      if (!s || !s.po) return;
-      populateSuratJalanPoDropdown(s.po, s.sj || '__EMPTY__');
-      onSuratJalanNoChange();
-      switchTab('suratjalan');
-    }
-
-    function onSuratJalanPoChange() {
-      var selectedPo = document.getElementById('sj-select').value;
-      populateSjNumberDropdown(selectedPo, '');
-      onSuratJalanNoChange();
-    }
-
-    function onSuratJalanNoChange() {
-      var selectedPo = document.getElementById('sj-select').value;
-      var selectedSj = document.getElementById('sj-no-select').value;
-      loadSuratJalanInputsForSelection(selectedPo, selectedSj, false);
-      document.getElementById('packing-save-status').innerText = '';
-      renderSjQuickPills();
-      renderSuratJalanFromPo();
-    }
-
-    function onPackingInput() {
-      renderSuratJalanFromPo();
-      var statusEl = document.getElementById('packing-save-status');
-      statusEl.innerText = 'Menyimpan packing ke Database...';
-      statusEl.className = 'text-[10px] sm:text-[11px] text-amber-600 h-3.5';
-
-      clearTimeout(packingTimer);
-      packingTimer = setTimeout(function() {
-        var noPo = document.getElementById('sj-select').value;
-        var noSj = document.getElementById('sj-no-select').value;
-        var p1 = document.getElementById('sj-packing1').value;
-        var p2 = document.getElementById('sj-packing2').value;
-        if (!noPo) return;
-
-        google.script.run
-          .withSuccessHandler(function(res) {
-            (appData.shipments || []).forEach(function(s) {
-              if (matchesPoAndSj(s, noPo, noSj)) s.packing = res.packing;
-            });
-            statusEl.innerText = 'Packing otomatis tersimpan ke sheet Database.';
-            statusEl.className = 'text-[10px] sm:text-[11px] text-green-700 font-medium h-3.5';
-          })
-          .withFailureHandler(function(err) {
-            statusEl.innerText = 'Gagal menyimpan packing: ' + (err && err.message ? err.message : err);
-            statusEl.className = 'text-[10px] sm:text-[11px] text-red-600 h-3.5';
-          })
-          .savePackingByPo(noPo, noSj, p1, p2);
-      }, 650);
-    }
-
-    function getUniqueNonEmpty(arr) {
-      var out = [];
-      var seen = {};
-      arr.forEach(function(val) {
-        var v = String(val || '').trim();
-        if (v && !seen[v]) {
-          seen[v] = true;
-          out.push(v);
-        }
-      });
-      return out;
-    }
-
-    function renderSuratJalanFromPo() {
-      var selectedPo = document.getElementById('sj-select').value;
-      var selectedSj = document.getElementById('sj-no-select').value;
-      var shipDate = document.getElementById('sj-ship-date').value;
-      var courier = document.getElementById('sj-courier').value;
-      var licence = document.getElementById('sj-licence').value;
-      var packing1 = document.getElementById('sj-packing1').value;
-      var packing2 = document.getElementById('sj-packing2').value;
-
-      var sjMeta = appData.suratJalan || {};
-      document.getElementById('sj-comp-name').innerText = sjMeta.companyName || 'CV. SAKIRA SUPPLY SOLUTION';
-      document.getElementById('sj-comp-addr1').innerText = sjMeta.companyAddr1 || '';
-      document.getElementById('sj-comp-addr2').innerText = sjMeta.companyAddr2 || '';
-      document.getElementById('sj-comp-addr3').innerText = sjMeta.companyAddr3 || '';
-      document.getElementById('sj-comp-phone').innerText = sjMeta.companyPhone || '';
-      document.getElementById('sj-title').innerText = sjMeta.title || 'DELIVERY NOTE';
-
-      if (sjMeta.signatures) {
-        document.getElementById('sig-dibuat').innerText = sjMeta.signatures.dibuat;
-        document.getElementById('sig-diketahui').innerText = sjMeta.signatures.diketahui;
-        document.getElementById('sig-security').innerText = sjMeta.signatures.security;
-        document.getElementById('sig-driver').innerText = sjMeta.signatures.driver;
-        document.getElementById('sig-diterima').innerText = sjMeta.signatures.diterima;
-      }
-
-      var matchedRows = (appData.shipments || [])
-        .filter(function(s) { return matchesPoAndSj(s, selectedPo, selectedSj); })
-        .sort(function(a, b) { return a.rowIndex - b.rowIndex; });
-
-      var first = matchedRows[0] || {};
-      var sjNumbers = getUniqueNonEmpty(matchedRows.map(function(r) { return r.sj; })).join(', ');
-      var displayedDate = shipDate ? formatSjDateLong(shipDate) : (first.dateDisplay || '-');
-
-      document.getElementById('sj-no-posj').innerText = selectedPo || '-';
-      document.getElementById('sj-no-sj').innerText = sjNumbers || '-';
-      document.getElementById('sj-date').innerText = displayedDate;
-      document.getElementById('sj-courier-val').innerText = courier || '-';
-      document.getElementById('sj-licence-val').innerText = licence || '-';
-
-      document.getElementById('sj-deliver-name').innerText = first.customer || '-';
-      document.getElementById('sj-deliver-addr').innerText = first.address || '-';
-      document.getElementById('sj-deliver-telp').innerText = first.cp || '-';
-
-      var tbody = document.getElementById('sj-items-body');
-      var totalRows = Math.max(3, matchedRows.length);
-      var remarksCombined = getUniqueNonEmpty(matchedRows.map(function(r) { return r.remaks || r.endMark || ''; })).join(', ');
-      var rowHtmls = [];
-
-      for (var i = 0; i < totalRows; i++) {
-        var row = matchedRows[i];
-        var packingHtml = i === 0
-          ? [packing1, packing2].filter(Boolean).map(escapeHtml).join('<br>')
-          : '';
-        var remarksTd = i === 0
-          ? '<td rowspan="' + totalRows + '" class="border border-zinc-900 px-1.5 py-1.5 sm:px-2 sm:py-2 text-center align-middle">' + escapeHtml(remarksCombined) + '</td>'
-          : '';
-
-        rowHtmls.push(
-          '<tr>' +
-            '<td class="border border-zinc-900 px-1.5 py-1.5 sm:px-2 sm:py-2 text-center align-middle">' + (i + 1) + '</td>' +
-            '<td class="border border-zinc-900 px-1.5 py-1.5 sm:px-2 sm:py-2 align-middle">' + (row ? escapeHtml(row.item) : '') + '</td>' +
-            '<td class="border border-zinc-900 px-1.5 py-1.5 sm:px-2 sm:py-2 text-center align-middle">' + packingHtml + '</td>' +
-            '<td class="border border-zinc-900 px-1.5 py-1.5 sm:px-2 sm:py-2 text-center align-middle">' + (row ? escapeHtml(row.qtyDisplay) : '') + '</td>' +
-            remarksTd +
-          '</tr>'
-        );
-      }
-      tbody.innerHTML = rowHtmls.join('');
-
-      var sjShipMarks = getUniqueNonEmpty(matchedRows.map(function(r) { return r.shipmentMark; })).join(', ');
-      var sjCustType = getUniqueNonEmpty(matchedRows.map(function(r) { return r.customerType; })).join(', ') || (first.customerType || '');
-      var sjCustName = first.customer || '';
-      var sjEndMarks = getUniqueNonEmpty(matchedRows.map(function(r) { return r.endMark; })).join(', ');
-
-      var sjMainParts = [sjShipMarks, sjCustType, sjCustName].filter(Boolean);
-      var sjFooterHtml = '';
-      if (sjMainParts.length > 0 && sjEndMarks) {
-        sjFooterHtml = escapeHtml(sjMainParts.join('/')) + '/<br>' + escapeHtml('/' + sjEndMarks);
-      } else {
-        var sjAllParts = sjMainParts.concat(sjEndMarks ? [sjEndMarks] : []);
-        sjFooterHtml = sjAllParts.length > 0 ? escapeHtml(sjAllParts.join('/')) : '';
-      }
-      document.getElementById('sj-footer-mark').innerHTML = sjFooterHtml;
-    }
-
-    function exportSuratJalanPdfA5() {
-      var selectedPo = document.getElementById('sj-select').value;
-      if (!selectedPo) {
-        alert('Pilih No PO terlebih dahulu.');
-        return;
-      }
-
-      var btn = document.getElementById('sj-export-pdf-btn');
-      var statusEl = document.getElementById('packing-save-status');
-      var originalHtml = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = '<span>Membuat PDF...</span>';
-      statusEl.innerText = 'Menyiapkan dokumen PDF A5...';
-      statusEl.className = 'text-[10px] sm:text-[11px] text-amber-600 h-3.5';
-
-      try {
-        var selectedSj = document.getElementById('sj-no-select').value;
-        var shipDate = document.getElementById('sj-ship-date').value;
-        var courier = document.getElementById('sj-courier').value;
-        var licence = document.getElementById('sj-licence').value;
-        var packing1 = document.getElementById('sj-packing1').value;
-        var packing2 = document.getElementById('sj-packing2').value;
-
-        var sjMeta = appData.suratJalan || {};
-        var matchedRows = (appData.shipments || [])
-          .filter(function(s) { return matchesPoAndSj(s, selectedPo, selectedSj); })
-          .sort(function(a, b) { return a.rowIndex - b.rowIndex; });
-
-        var first = matchedRows[0] || {};
-        var sjNumbers = getUniqueNonEmpty(matchedRows.map(function(r) { return r.sj; })).join(', ');
-        var displayedDate = shipDate ? formatSjDateLong(shipDate) : (first.dateDisplay || '');
-        var sjShipMarks = getUniqueNonEmpty(matchedRows.map(function(r) { return r.shipmentMark; })).join(', ');
-        var sjCustType = getUniqueNonEmpty(matchedRows.map(function(r) { return r.customerType; })).join(', ') || (first.customerType || '');
-        var sjCustName = first.customer || '';
-        var sjEndMarks = getUniqueNonEmpty(matchedRows.map(function(r) { return r.endMark; })).join(', ');
-
-        var payload = {
-          companyName: sjMeta.companyName || 'CV. SAKIRA SUPPLY SOLUTION',
-          companyAddr1: sjMeta.companyAddr1 || '',
-          companyAddr2: sjMeta.companyAddr2 || '',
-          companyAddr3: sjMeta.companyAddr3 || '',
-          companyPhone: sjMeta.companyPhone || '',
-          title: sjMeta.title || 'DELIVERY NOTE',
-          noPo: selectedPo,
-          noSj: sjNumbers,
-          date: displayedDate,
-          courierType: courier,
-          licenceNo: licence,
-          deliverName: first.customer || '',
-          deliverAddr: first.address || '',
-          deliverTelp: first.cp || '',
-          packing1: packing1,
-          packing2: packing2,
-          items: matchedRows.map(function(r) {
-            return {
-              partName: r.item || '',
-              qty: r.qtyDisplay || '',
-              remarks: r.remaks || r.endMark || ''
-            };
-          }),
-          footerMark: [sjShipMarks, sjCustType, sjCustName].filter(Boolean).join('/') + (sjEndMarks ? '//' + sjEndMarks : ''),
-          shipmentMark: sjShipMarks,
-          customerType: sjCustType,
-          customer: sjCustName,
-          endMark: sjEndMarks,
-          signatures: sjMeta.signatures || {
-            dibuat: 'DIBUAT',
-            diketahui: 'DIKETAHUI',
-            security: 'SECURITY',
-            driver: 'DRIVER',
-            diterima: 'Diterima Oleh :'
-          }
-        };
-
-        google.script.run
-          .withSuccessHandler(function(res) {
-            var link = document.createElement('a');
-            link.href = 'data:application/pdf;base64,' + res.base64;
-            link.download = res.fileName;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-
-            btn.disabled = false;
-            btn.innerHTML = originalHtml;
-            statusEl.innerText = 'PDF A5 berhasil diunduh: ' + res.fileName;
-            statusEl.className = 'text-[10px] sm:text-[11px] text-green-700 font-medium h-3.5';
-          })
-          .withFailureHandler(function(err) {
-            alert('Gagal mengekspor PDF: ' + (err && err.message ? err.message : err));
-            btn.disabled = false;
-            btn.innerHTML = originalHtml;
-            statusEl.innerText = 'Gagal mengekspor PDF: ' + (err && err.message ? err.message : err);
-            statusEl.className = 'text-[10px] sm:text-[11px] text-red-600 h-3.5';
-          })
-          .generateSuratJalanPdfA5(payload);
-      } catch (err) {
-        alert('Error saat menyiapkan PDF Surat Jalan: ' + (err && err.message ? err.message : err));
-        btn.disabled = false;
-        btn.innerHTML = originalHtml;
-        statusEl.innerText = 'Error: ' + (err && err.message ? err.message : err);
-        statusEl.className = 'text-[10px] sm:text-[11px] text-red-600 h-3.5';
-      }
-    }
-
-    function applySuratJalanChanges() {
-      var noPo = document.getElementById('sj-select').value;
-      if (!noPo) return;
-
-      var btn = document.getElementById('sj-apply-btn');
-      btn.disabled = true;
-      btn.innerText = 'Menyimpan...';
-
-      var noSj = document.getElementById('sj-no-select').value;
-      var shipDate = document.getElementById('sj-ship-date').value;
-      var courier = document.getElementById('sj-courier').value;
-      var licence = document.getElementById('sj-licence').value;
-      var packing1 = document.getElementById('sj-packing1').value;
-      var packing2 = document.getElementById('sj-packing2').value;
-
-      google.script.run
-        .withSuccessHandler(function(updatedSj) {
-          appData.suratJalan = updatedSj;
-          var combined = [packing1, packing2].map(function(v) { return v.trim(); }).filter(Boolean).join(String.fromCharCode(10));
-          var formattedDateDisp = shipDate ? formatSjDateDisplay(shipDate) : '';
-          (appData.shipments || []).forEach(function(s) {
-            if (matchesPoAndSj(s, noPo, noSj)) {
-              if (shipDate) {
-                s.date = shipDate;
-                s.dateDisplay = formattedDateDisp;
-              }
-              s.packing = combined;
-              s.courierType = courier.trim();
-              s.licenceNo = licence.trim();
-            }
-          });
-          btn.disabled = false;
-          btn.innerText = 'Simpan ke Sheet';
-          document.getElementById('packing-save-status').innerText = 'Semua perubahan tersimpan ke sheet Database & Surat Jalan.';
-          document.getElementById('packing-save-status').className = 'text-[10px] sm:text-[11px] text-green-700 font-medium h-3.5';
-          renderSuratJalanFromPo();
-        })
-        .withFailureHandler(function(err) {
-          alert('Gagal menyimpan data: ' + (err && err.message ? err.message : err));
-          btn.disabled = false;
-          btn.innerText = 'Simpan ke Sheet';
-        })
-        .updateSuratJalanSelection(noPo, noSj, courier, licence, packing1, packing2, shipDate);
-    }
-
-    function requestStatusChange(rowIndex, newStatus) {
-      var item = (appData.shipments || []).find(function(x) { return x.rowIndex === rowIndex; });
-      if (!item || item.status === newStatus) return;
-
-      pendingStatusChange = { rowIndex: rowIndex, newStatus: newStatus };
-      var msgEl = document.getElementById('status-confirm-msg');
-      var yesBtn = document.getElementById('status-confirm-yes');
-
-      msgEl.innerHTML = 'Apakah Anda yakin ingin mengubah status PO untuk <strong>' + escapeHtml(item.sj || item.po || 'data ini') + '</strong> (' + escapeHtml(item.customer) + ') menjadi <strong>' + escapeHtml(newStatus) + '</strong>?';
-      yesBtn.className = 'px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold text-white ' + (newStatus === 'Terkirim' ? 'bg-green-600' : 'bg-amber-500');
-
-      var modal = document.getElementById('status-confirm-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeStatusConfirm() {
-      pendingStatusChange = null;
-      var modal = document.getElementById('status-confirm-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function confirmStatusChange() {
-      if (!pendingStatusChange) return;
-      var rowIndex = pendingStatusChange.rowIndex;
-      var newStatus = pendingStatusChange.newStatus;
-      closeStatusConfirm();
-
-      var item = (appData.shipments || []).find(function(x) { return x.rowIndex === rowIndex; });
-      if (item) {
-        item.status = newStatus;
-        render();
-      }
-
-      google.script.run
-        .withSuccessHandler(function(res) {
-          appData = res || appData;
-          render();
-        })
-        .withFailureHandler(function(err) {
-          alert('Gagal memperbarui status: ' + (err && err.message ? err.message : err));
-          loadData();
-        })
-        .updateStatusPO(rowIndex, newStatus);
-    }
-
-    function openModal() {
-      editingRowIndex = null;
-      remaksManuallyEdited = false;
-      document.getElementById('data-form').reset();
-      var isShip = activeTab === 'shipments';
-      document.getElementById('shipment-fields').classList.toggle('hidden', !isShip);
-      document.getElementById('customer-fields').classList.toggle('hidden', isShip);
-      document.getElementById('modal-title').innerText = isShip ? 'Tambah PO' : 'Tambah Pelanggan';
-
-      if (isShip) {
-        document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
-        document.getElementById('f-status').value = 'On Proses';
-        populateCustomerTypeDropdown('');
-        populateItemDropdown('', '');
-        populateSupplierDropdown('');
-      }
-
-      var backdrop = document.getElementById('modal-backdrop');
-      backdrop.classList.remove('hidden');
-      backdrop.classList.add('flex');
-    }
-
-    function openDatePicker(el) {
-      if (el && typeof el.showPicker === 'function') {
-        try {
-          el.showPicker();
-        } catch (err) {
-          // Abaikan jika browser membatasi showPicker pada iframe cross-origin
-        }
-      }
-    }
-
-    function formatUnitPrice(s) {
-      if (!s) return '';
-      var disp = String(s.unitPriceDisplay || '').trim();
-      if (disp && /[^0-9.-]/.test(disp)) return disp;
-      if (typeof s.unitPrice === 'number' && !isNaN(s.unitPrice)) {
-        return s.unitPrice.toLocaleString('id-ID');
-      }
-      return disp;
-    }
-
-    function editShipment(rowIndex) {
-      var s = (appData.shipments || []).find(function(x) { return x.rowIndex === rowIndex; });
-      if (!s) return;
-      openModal();
-      editingRowIndex = rowIndex;
-      document.getElementById('modal-title').innerText = 'Edit PO';
-      document.getElementById('f-date').value = s.date;
-      document.getElementById('f-expected-ship-date').value = s.expectedShipDate || '';
-      document.getElementById('f-qty').value = s.qty;
-      document.getElementById('f-unit-price').value = s.unitPrice !== '' && s.unitPrice !== undefined ? s.unitPrice : '';
-      document.getElementById('f-po').value = s.po;
-      document.getElementById('f-sj').value = s.sj;
-      document.getElementById('f-customer').value = s.customer;
-
-      var custMatch = (appData.customers || []).find(function(c) { return c.name === s.customer && c.customerType; });
-      populateCustomerTypeDropdown(s.customerType || (custMatch ? custMatch.customerType : ''));
-
-      var supMatch = (appData.customers || []).find(function(c) { return c.name === s.customer && c.supplier; });
-      populateSupplierDropdown(s.supplier || (supMatch ? supMatch.supplier : ''));
-
-      populateItemDropdown(s.customer, s.item);
-      document.getElementById('f-status').value = s.status || 'On Proses';
-      document.getElementById('f-smark').value = s.shipmentMark;
-      document.getElementById('f-emark').value = s.endMark;
-      document.getElementById('f-remaks').value = s.remaks || s.po;
-      remaksManuallyEdited = Boolean(s.remaks && s.remaks !== s.po);
-    }
-
-    function editCustomer(rowIndex) {
-      var c = (appData.customers || []).find(function(x) { return x.rowIndex === rowIndex; });
-      if (!c) return;
-      openModal();
-      editingRowIndex = rowIndex;
-      document.getElementById('modal-title').innerText = 'Edit Pelanggan';
-      document.getElementById('c-name').value = c.name;
-      document.getElementById('c-type').value = c.customerType;
-      document.getElementById('c-supplier').value = c.supplier || '';
-      document.getElementById('c-item').value = c.item;
-      document.getElementById('c-address').value = c.address;
-      document.getElementById('c-cp').value = c.cp;
-    }
-
-    function closeModal() {
-      var backdrop = document.getElementById('modal-backdrop');
-      backdrop.classList.add('hidden');
-      backdrop.classList.remove('flex');
-    }
-
-    function handleSubmit(e) {
-      e.preventDefault();
-      var saveBtn = document.getElementById('save-btn');
-      saveBtn.disabled = true;
-      saveBtn.innerText = 'Menyimpan...';
-
-      var onDone = function(res) {
-        appData = res || appData;
-        populateDropdowns();
-        saveBtn.disabled = false;
-        saveBtn.innerText = 'Simpan';
-        closeModal();
-        render();
-      };
-
-      var onErr = function(err) {
-        alert('Error: ' + (err && err.message ? err.message : err));
-        saveBtn.disabled = false;
-        saveBtn.innerText = 'Simpan';
-      };
-
-      if (activeTab === 'shipments') {
-        var payload = {
-          rowIndex: editingRowIndex,
-          date: document.getElementById('f-date').value,
-          expectedShipDate: document.getElementById('f-expected-ship-date').value,
-          qty: document.getElementById('f-qty').value,
-          unitPrice: document.getElementById('f-unit-price').value,
-          po: document.getElementById('f-po').value,
-          sj: document.getElementById('f-sj').value,
-          customer: document.getElementById('f-customer').value,
-          customerType: document.getElementById('f-customer-type').value,
-          supplier: document.getElementById('f-supplier').value,
-          status: document.getElementById('f-status').value,
-          item: document.getElementById('f-item').value,
-          shipmentMark: document.getElementById('f-smark').value,
-          endMark: document.getElementById('f-emark').value,
-          remaks: document.getElementById('f-remaks').value
-        };
-        google.script.run.withSuccessHandler(onDone).withFailureHandler(onErr).saveShipment(payload);
-      } else {
-        var custPayload = {
-          rowIndex: editingRowIndex,
-          name: document.getElementById('c-name').value,
-          customerType: document.getElementById('c-type').value,
-          supplier: document.getElementById('c-supplier').value,
-          item: document.getElementById('c-item').value,
-          address: document.getElementById('c-address').value,
-          cp: document.getElementById('c-cp').value
-        };
-        google.script.run.withSuccessHandler(onDone).withFailureHandler(onErr).saveCustomer(custPayload);
-      }
-    }
-
-    function removeItem(rowIndex) {
-      if (!confirm('Yakin ingin menghapus data ini?')) return;
-      var fn = activeTab === 'shipments' ? 'deleteShipment' : 'deleteCustomer';
-      google.script.run
-        .withSuccessHandler(function(res) {
-          appData = res || appData;
-          populateDropdowns();
-          render();
-        })
-        [fn](rowIndex);
-    }
-
-    loadData();
+    loadAppFrame();
   </script>
 </body>
 </html>

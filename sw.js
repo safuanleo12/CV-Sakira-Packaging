@@ -1,55 +1,59 @@
-const CACHE_NAME = 'sakira-pwa-v1';
-const STATIC_ASSETS = [
+const CACHE_NAME = 'sakira-supply-shell-v1';
+const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/apple-touch-icon.png',
+  './icons/favicon-64.png'
 ];
 
 self.addEventListener('install', (event) => {
-  self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_ASSETS))
   );
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_NAME) {
-            return caches.delete(key);
-          }
-        })
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
       )
-    ).then(() => self.clients.claim())
+    )
   );
+  self.clients.claim();
 });
 
-// Network-First: Selalu ambil versi terbaru dari server/GAS jika online,
-// dan fallback ke cache lokal hanya saat perangkat offline.
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
-  // Jangan pernah cache request API Google Apps Script di Service Worker
-  if (req.url.includes('script.google.com') || req.url.includes('script.googleusercontent.com')) {
+  const url = new URL(req.url);
+
+  // JANGAN cache permintaan ke Google Apps Script / domain eksternal
+  // agar perubahan pada script Spreadsheet selalu auto-update langsung di PWA
+  if (url.origin !== self.location.origin) {
     return;
   }
 
+  // Network-first untuk file shell PWA GitHub Pages
   event.respondWith(
     fetch(req)
-      .then((networkRes) => {
-        if (networkRes && networkRes.status === 200 && req.url.startsWith(self.location.origin)) {
-          const clone = networkRes.clone();
+      .then((res) => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const clone = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
         }
-        return networkRes;
+        return res;
       })
-      .catch(() => caches.match(req))
+      .catch(() =>
+        caches.match(req).then((cached) => cached || caches.match('./index.html'))
+      )
   );
 });
